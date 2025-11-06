@@ -12,42 +12,43 @@ const SalesManagerOverview = () => {
   return (
     <div style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif', backgroundColor: '#f8f9fa', padding: '20px', minHeight: '100vh' }}>
       {/* Header */}
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center', 
-        marginBottom: '20px', 
-        padding: '12px 20px', 
-        backgroundColor: '#fff9db', 
+      <div style={{
+        backgroundColor: '#FFF8E1',
+        padding: '10px 15px',
         borderRadius: '8px',
-        border: '1px solid #e9ecef'
+        marginBottom: '20px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div style={{ 
-            width: '24px', 
-            height: '24px', 
-            backgroundColor: '#6c5ce7', 
-            borderRadius: '4px', 
-            display: 'flex', 
-            alignItems: 'center', 
-            justifyContent: 'center', 
-            color: 'white', 
-            fontSize: '14px', 
-            fontWeight: 'bold'
-          }}>S</div>
-          <span style={{ fontSize: '16px', fontWeight: '600', color: '#2d3436' }}>Sales Management</span>
+          <div style={{
+            backgroundColor: '#9C27B0',
+            width: '24px',
+            height: '24px',
+            borderRadius: '4px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'white',
+            fontSize: '12px'
+          }}>
+            S
+          </div>
+          <span style={{ fontWeight: '600', color: '#333' }}>Sales Management</span>
         </div>
-        <div style={{ 
-          width: '32px', 
-          height: '32px', 
-          borderRadius: '4px', 
-          backgroundColor: '#e9ecef', 
-          display: 'flex', 
-          alignItems: 'center', 
-          justifyContent: 'center', 
-          cursor: 'pointer'
+        <div style={{
+          backgroundColor: '#F5F5F5',
+          borderRadius: '4px',
+          width: '24px',
+          height: '24px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
         }}>
-          <FaChevronLeft size={12} color="#6c757d" />
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#666" strokeWidth="2">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
         </div>
       </div>
 

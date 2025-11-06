@@ -4,45 +4,47 @@ import { FaUser, FaChartLine, FaDollarSign, FaCheck, FaRocket, FaFileAlt, FaPhon
 
 const LeadManagement = () => {
   return (
-    <div style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif', backgroundColor: '#f8f9fa', minHeight: '100vh' }}>
+    <div style={{ padding: '20px', backgroundColor: '#f8f9fa', fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>
       {/* Top Navigation Bar */}
-      <Navbar bg="light" expand="lg" style={{ padding: '0.5rem 1rem', borderBottom: '1px solid #dee2e6' }}>
-        <Container fluid>
-          <Navbar.Brand href="#" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <div style={{ 
-              width: '30px', 
-              height: '30px', 
-              borderRadius: '6px', 
-              backgroundColor: '#7C4DFF', 
-              display: 'flex', 
-              justifyContent: 'center', 
-              alignItems: 'center',
-              color: 'white',
-              fontSize: '16px'
-            }}>
-              i
-            </div>
-            <span style={{ fontWeight: '500', fontSize: '14px' }}>Sales Management</span>
-          </Navbar.Brand>
-          <Navbar.Toggle aria-controls="basic-navbar-nav" />
-          <Navbar.Collapse id="basic-navbar-nav">
-            <Nav className="ms-auto">
-              <Dropdown align="end">
-                <Dropdown.Toggle variant="light" style={{ border: '1px solid #dee2e6', borderRadius: '4px' }}>
-                  <FaChevronDown style={{ fontSize: '12px' }} />
-                </Dropdown.Toggle>
-                <Dropdown.Menu>
-                  <Dropdown.Item href="#action1">Action</Dropdown.Item>
-                  <Dropdown.Item href="#action2">Another action</Dropdown.Item>
-                  <Dropdown.Divider />
-                  <Dropdown.Item href="#action3">Something else</Dropdown.Item>
-                </Dropdown.Menu>
-              </Dropdown>
-            </Nav>
-          </Navbar.Collapse>
-        </Container>
-      </Navbar>
-
+      <div style={{
+        backgroundColor: '#FFF8E1',
+        padding: '10px 15px',
+        borderRadius: '8px',
+        marginBottom: '20px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{
+            backgroundColor: '#9C27B0',
+            width: '24px',
+            height: '24px',
+            borderRadius: '4px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'white',
+            fontSize: '12px'
+          }}>
+            S
+          </div>
+          <span style={{ fontWeight: '600', color: '#333' }}>Sales Management</span>
+        </div>
+        <div style={{
+          backgroundColor: '#F5F5F5',
+          borderRadius: '4px',
+          width: '24px',
+          height: '24px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#666" strokeWidth="2">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </div>
+      </div>
       {/* Dashboard Stats */}
       <Container fluid style={{ padding: '1rem' }}>
         <Row className="g-3">

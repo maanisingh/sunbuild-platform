@@ -7,41 +7,42 @@ const Proposals = () => {
     <Container fluid style={{ padding: '20px', backgroundColor: '#f8f9fa', fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>
       {/* Header */}
       <div style={{
-        backgroundColor: '#fff',
-        padding: '15px 20px',
+        backgroundColor: '#FFF8E1',
+        padding: '10px 15px',
         borderRadius: '8px',
         marginBottom: '20px',
-        boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between'
+        justifyContent: 'space-between',
+        alignItems: 'center'
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <div style={{
-            backgroundColor: '#8e44ad',
-            width: '30px',
-            height: '30px',
-            borderRadius: '6px',
+            backgroundColor: '#9C27B0',
+            width: '24px',
+            height: '24px',
+            borderRadius: '4px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             color: 'white',
-            fontSize: '16px'
+            fontSize: '12px'
           }}>
-            <FaBuilding />
+            S
           </div>
-          <span style={{ fontWeight: '600', fontSize: '14px', color: '#333' }}>Sales Management</span>
+          <span style={{ fontWeight: '600', color: '#333' }}>Sales Management</span>
         </div>
         <div style={{
-          width: '20px',
-          height: '20px',
-          border: '1px solid #ddd',
+          backgroundColor: '#F5F5F5',
           borderRadius: '4px',
+          width: '24px',
+          height: '24px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center'
         }}>
-          <span style={{ fontSize: '12px', color: '#666' }}>&#9660;</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#666" strokeWidth="2">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
         </div>
       </div>
 
