@@ -46,6 +46,7 @@ import JobManagment from "./Components/OwnerDashboard/JobManagment";
 import ListOwer from "./Components/OwnerDashboard/ListOwer";
 import Permissions from "./Components/OwnerDashboard/Permissions";
 import Invoice from "./Components/BookkeeperDashboard/BookkeeperBill.jsx";
+import Schedule from "./Components/ProjectManager/Schedule.jsx";
 
 function App() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -117,6 +118,7 @@ function App() {
 
                 <Route path="/bill" element={<Invoice />} />
                 <Route path="/owner-dashboard" element={<OwnerDashboard />} />
+                <Route path="/schedule" element={<Schedule />} />
 
                 {/* ceo-dashboard routes */}
                 <Route path="/ceo-dashboard" element={<CeoDashboard />} />

@@ -129,8 +129,9 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
       // { name: "Daily Logs", icon: faBriefcase, path: "/daily-logs" },
       // { name: "Alerts", icon: faExclamationCircle, path: "/alerts" },
       { name: "RFIs", icon: faExclamationCircle, path: "/rfis" },
-      // { name: "Change Orders", icon: faLock, path: "/change-orders" },
       { name: "Selection", icon: faCog, path: "/selection" },
+      { name: "Schedule", icon: faCog, path: "/schedule" },
+
       // { name: "Schedule", icon: faCog, path: "/schedule" },
     ],
     salesmanager: [
