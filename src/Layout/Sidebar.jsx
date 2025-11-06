@@ -64,9 +64,9 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
     bookkeeper: [
       { name: "Dashboard", icon: faChartPie, path: "/bookkeeper-dashboard" },
       { name: "Invoices", icon: faFileInvoice, path: "/invoices" },
-      { name: "Bills", icon: faFileInvoiceDollar, path: "/bills" },
-      { name: "Payments", icon: faCreditCard, path: "/payments" },
-      { name: "Reports", icon: faChartBar, path: "/reports" },
+      { name: "Bills", icon: faFileInvoiceDollar, path: "/bill" },
+      { name: "Payments", icon: faCreditCard, path: "/bookkeeper-payments" },
+      { name: "Reports", icon: faChartBar, path: "/bookkeeper-reports" },
       { name: "Banking", icon: faBuildingColumns, path: "/banking" },
       { name: "Tax/GST", icon: faPercent, path: "/tax-gst" },
     ],
@@ -126,9 +126,10 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
 
     projectmanager: [
       { name: "Dashboard", icon: faTachometerAlt, path: "/project-manager" },
-      // { name: "Daily Logs", icon: faBriefcase, path: "/daily-logs" },
+      { name: "Daily Logs", icon: faBriefcase, path: "/daily-logs" },
       // { name: "Alerts", icon: faExclamationCircle, path: "/alerts" },
       { name: "RFIs", icon: faExclamationCircle, path: "/rfis" },
+      { name: "Change Orders", icon: faLock, path: "/change-orders" },
       { name: "Selection", icon: faCog, path: "/selection" },
       { name: "Schedule", icon: faCog, path: "/schedule" },
 

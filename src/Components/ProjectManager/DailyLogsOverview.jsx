@@ -1,122 +1,166 @@
-import React from 'react';
-import DashboardStats from './DashboardStats';
-import { Camera, Edit3, AlertTriangle, Send } from 'lucide-react';
+import React from "react";
+import DashboardStats from "./DashboardStats";
+import { Camera, Edit3, AlertTriangle, Send } from "lucide-react";
+import { Button, Card, Container, Row, Col, Badge } from "react-bootstrap";
+import "bootstrap/dist/css/bootstrap.min.css";
 
 const DailyLogsOverview = () => {
   return (
     <div>
-        <DashboardStats />
-    <div className="p-4 sm:p-6 bg-gray-50 min-h-screen space-y-6 sm:space-y-10">
-      {/* Card 1 */}
-      <div>
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-          <h1 className="text-xl sm:text-2xl font-semibold text-black">Daily Logs Overview</h1>
-          <button className="bg-yellow-500 hover:bg-yellow-600 text-white font-medium py-2 px-4 rounded-md flex items-center gap-2 w-full sm:w-auto justify-center">
-            <span className="text-lg font-bold">+</span> Create Log Entry
-          </button>
+      <DashboardStats />
+      <Container fluid className="py-4 bg-light min-vh-100">
+        {/* -------- CARD 1 -------- */}
+        <div className="mb-5">
+          <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center mb-4 gap-3">
+            <h1 className="fw-semibold text-dark fs-4 fs-sm-3 mb-0">
+              Daily Logs Overview
+            </h1>
+            <Button
+              variant="warning"
+              className="text-white fw-medium py-2 px-4 d-flex align-items-center justify-content-center gap-2"
+            >
+              <span className="fw-bold fs-5">+</span> Create Log Entry
+            </Button>
+          </div>
+
+          <Card className="shadow-sm border rounded-4 p-4">
+            <Row className="gy-3">
+              <Col sm={8}>
+                <h5 className="fw-semibold text-dark mb-1">
+                  South Shore Estates
+                </h5>
+                <p className="text-secondary small mb-1">2024-01-13 • Time</p>
+                <Badge
+                  bg="light"
+                  text="dark"
+                  className="border fw-medium small px-2 py-1"
+                >
+                  Framing Crew A
+                </Badge>
+              </Col>
+              <Col sm={4} className="text-sm-end">
+                <p className="text-secondary small mb-1">
+                  By <span className="fw-medium">Mike Chen</span>
+                </p>
+                <p className="fw-semibold text-dark mb-0">12 Photos</p>
+              </Col>
+            </Row>
+
+            <div className="mt-3">
+              <h6 className="fw-semibold text-dark mb-2">Activities :</h6>
+              <ul className="text-secondary small mb-0 ps-3">
+                <li>Completed framing on units 12-14</li>
+                <li>Started electrical rough-in prep</li>
+                <li>Delivered lumber for next phase</li>
+              </ul>
+            </div>
+
+            <div className="mt-3">
+              <h6 className="fw-semibold text-danger mb-1">Issues:</h6>
+              <p className="small text-warning d-flex align-items-center gap-2 mb-0">
+                <AlertTriangle size={16} className="text-warning" />
+                Minor delay on electrical delivery
+              </p>
+            </div>
+
+            <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center mt-4 gap-3">
+              <div className="d-flex flex-column flex-sm-row gap-2 w-100 w-sm-auto">
+                <Button
+                  variant="light"
+                  className="border d-flex align-items-center justify-content-center gap-2 text-secondary fw-medium px-4"
+                >
+                  <Camera size={16} /> View Photos
+                </Button>
+                <Button
+                  variant="light"
+                  className="border d-flex align-items-center justify-content-center gap-2 text-secondary fw-medium px-4"
+                >
+                  <Edit3 size={16} /> Edit
+                </Button>
+              </div>
+
+              <Button
+                variant="warning"
+                className="text-white fw-medium d-flex align-items-center justify-content-center gap-2 px-4"
+              >
+                <Send size={16} /> Share Report
+              </Button>
+            </div>
+          </Card>
         </div>
 
-        <div className="bg-white shadow-sm border border-gray-200 rounded-2xl p-4 sm:p-6 flex flex-col gap-3">
-          <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
-            <div>
-              <h2 className="font-semibold text-gray-900 text-lg">South Shore Estates</h2>
-              <p className="text-gray-600 text-sm mt-1">2024-01-13 • Time</p>
-              <button className="bg-gray-100 border text-gray-700 text-xs font-medium py-1 px-3 mt-2 rounded-md">
-                Framing Crew A
-              </button>
+        {/* -------- CARD 2 -------- */}
+        <div>
+          <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center mb-4 gap-3">
+            <h1 className="fw-semibold text-dark fs-4 fs-sm-3 mb-0">
+              Daily Logs Overview
+            </h1>
+            <Button
+              variant="warning"
+              className="text-white fw-medium py-2 px-4 d-flex align-items-center justify-content-center gap-2"
+            >
+              <span className="fw-bold fs-5">+</span> Create Log Entry
+            </Button>
+          </div>
+
+          <Card className="shadow-sm border rounded-4 p-4">
+            <Row className="gy-3">
+              <Col sm={8}>
+                <h5 className="fw-semibold text-dark mb-1">Lakefront Custom</h5>
+                <p className="text-secondary small mb-1">
+                  2024-01-12 • Overcast, 8°C
+                </p>
+                <Badge
+                  bg="light"
+                  text="dark"
+                  className="border fw-medium small px-2 py-1"
+                >
+                  Foundation Crew
+                </Badge>
+              </Col>
+              <Col sm={4} className="text-sm-end">
+                <p className="text-secondary small mb-1">
+                  By <span className="fw-medium">Sarah Johnson</span>
+                </p>
+                <p className="fw-semibold text-dark mb-0">8 Photos</p>
+              </Col>
+            </Row>
+
+            <div className="mt-3">
+              <h6 className="fw-semibold text-dark mb-2">Activities :</h6>
+              <ul className="text-secondary small mb-0 ps-3">
+                <li>Poured foundation walls</li>
+                <li>Installed vapor barrier</li>
+                <li>Backfilled north side</li>
+              </ul>
             </div>
 
-            <div className="text-right">
-              <p className="text-gray-700 text-sm">By <span className="font-medium">Mike Chen</span></p>
-              <p className="font-semibold text-gray-900 mt-1">12 Photos</p>
+            <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center mt-4 gap-3">
+              <div className="d-flex flex-column flex-sm-row gap-2 w-100 w-sm-auto">
+                <Button
+                  variant="light"
+                  className="border d-flex align-items-center justify-content-center gap-2 text-secondary fw-medium px-4"
+                >
+                  <Camera size={16} /> View Photos
+                </Button>
+                <Button
+                  variant="light"
+                  className="border d-flex align-items-center justify-content-center gap-2 text-secondary fw-medium px-4"
+                >
+                  <Edit3 size={16} /> Edit
+                </Button>
+              </div>
+
+              <Button
+                variant="warning"
+                className="text-white fw-medium d-flex align-items-center justify-content-center gap-2 px-4"
+              >
+                <Send size={16} /> Share Report
+              </Button>
             </div>
-          </div>
-
-          <div className="mt-3">
-            <h3 className="font-semibold text-gray-900 mb-2">Activities :</h3>
-            <ul className="list-disc list-inside text-gray-700 text-sm space-y-1">
-              <li>Completed framing on units 12-14</li>
-              <li>Started electrical rough-in prep</li>
-              <li>Delivered lumber for next phase</li>
-            </ul>
-          </div>
-
-          <div className="mt-3">
-            <h3 className="font-semibold text-red-600 mb-1">Issues:</h3>
-            <p className="text-sm text-orange-600 flex items-center gap-2">
-              <AlertTriangle size={16} className="text-yellow-500" />
-              Minor delay on electrical delivery
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mt-5 gap-4">
-            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-              <button className="flex items-center gap-2 border border-gray-300 text-gray-700 text-sm font-medium py-2 px-4 rounded-md hover:bg-gray-100 transition justify-center">
-                <Camera size={16} /> View Photos
-              </button>
-              <button className="flex items-center gap-2 border border-gray-300 text-gray-700 text-sm font-medium py-2 px-4 rounded-md hover:bg-gray-100 transition justify-center">
-                <Edit3 size={16} /> Edit
-              </button>
-            </div>
-
-            <button className="bg-yellow-500 hover:bg-yellow-600 text-white font-medium py-2 px-4 rounded-md flex items-center gap-2 w-full sm:w-auto justify-center">
-              <Send size={16} /> Share Report
-            </button>
-          </div>
+          </Card>
         </div>
-      </div>
-
-      {/* Card 2 */}
-      <div>
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-          <h1 className="text-xl sm:text-2xl font-semibold text-black">Daily Logs Overview</h1>
-          <button className="bg-yellow-500 hover:bg-yellow-600 text-white font-medium py-2 px-4 rounded-md flex items-center gap-2 w-full sm:w-auto justify-center">
-            <span className="text-lg font-bold">+</span> Create Log Entry
-          </button>
-        </div>
-
-        <div className="bg-white shadow-sm border border-gray-200 rounded-2xl p-4 sm:p-6 flex flex-col gap-3">
-          <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
-            <div>
-              <h2 className="font-semibold text-gray-900 text-lg">Lakefront Custom</h2>
-              <p className="text-gray-600 text-sm mt-1">2024-01-12 • Overcast, 8°C</p>
-              <button className="bg-gray-100 border text-gray-700 text-xs font-medium py-1 px-3 mt-2 rounded-md">
-                Foundation Crew
-              </button>
-            </div>
-
-            <div className="text-left sm:text-right">
-              <p className="text-gray-700 text-sm">By <span className="font-medium">Sarah Johnson</span></p>
-              <p className="font-semibold text-gray-900 mt-1">8 Photos</p>
-            </div>
-          </div>
-
-          <div className="mt-3">
-            <h3 className="font-semibold text-gray-900 mb-2">Activities :</h3>
-            <ul className="list-disc list-inside text-gray-700 text-sm space-y-1">
-              <li>Poured foundation walls</li>
-              <li>Installed vapor barrier</li>
-              <li>Backfilled north side</li>
-            </ul>
-          </div>
-
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mt-5 gap-4">
-            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-              <button className="flex items-center gap-2 border border-gray-300 text-gray-700 text-sm font-medium py-2 px-4 rounded-md hover:bg-gray-100 transition justify-center">
-                <Camera size={16} /> View Photos
-              </button>
-              <button className="flex items-center gap-2 border border-gray-300 text-gray-700 text-sm font-medium py-2 px-4 rounded-md hover:bg-gray-100 transition justify-center">
-                <Edit3 size={16} /> Edit
-              </button>
-            </div>
-
-            <button className="bg-yellow-500 hover:bg-yellow-600 text-white font-medium py-2 px-4 rounded-md flex items-center gap-2 w-full sm:w-auto justify-center">
-              <Send size={16} /> Share Report
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+      </Container>
     </div>
   );
 };

@@ -28,7 +28,7 @@ const payments = [
   },
 ];
 
-export default function Payments() {
+export default function BookKeeperPayments() {
   return (
     <div style={styles.page}>
       {/* Header */}

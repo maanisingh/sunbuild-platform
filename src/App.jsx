@@ -22,7 +22,7 @@ import CeoDashboard from "./Components/CeoDashbaord/Dashboard/CeoDashboard";
 import CeoSettings from "./Components/CeoDashbaord/Settings/CeoSettings";
 import CeoJobs from "./Components/CeoDashbaord/Jobs/CeoJobs";
 import List from "./Components/CeoDashbaord/ManageUser/List";
-import PermissionsMatrix from "./Components/CeoDashbaord/ManageUser/Permission";
+import Permission from "./Components/CeoDashbaord/ManageUser/Permission";
 
 import RequestForInformation from "./Components/ProjectManager/RequestForInformation.jsx";
 import SubContractorDashboard from "./Components/SubConstractorDashboard/SubContractorDashboard";
@@ -46,7 +46,10 @@ import JobManagment from "./Components/OwnerDashboard/JobManagment";
 import ListOwer from "./Components/OwnerDashboard/ListOwer";
 import Permissions from "./Components/OwnerDashboard/Permissions";
 import Invoice from "./Components/BookkeeperDashboard/BookkeeperBill.jsx";
+import DailyLogsOverview from "./Components/ProjectManager/DailyLogsOverview.jsx";
+import DashboardStats from "./Components/ProjectManager/DashboardStats.jsx";
 import Schedule from "./Components/ProjectManager/Schedule.jsx";
+import BookKeeperPayments from "./Components/BookkeeperDashboard/BookkeeperPayments.jsx";
 
 function App() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -119,6 +122,7 @@ function App() {
                 <Route path="/bill" element={<Invoice />} />
                 <Route path="/owner-dashboard" element={<OwnerDashboard />} />
                 <Route path="/schedule" element={<Schedule />} />
+                <Route path="/bookkeeper-payments" element={<BookKeeperPayments />} />
 
                 {/* ceo-dashboard routes */}
                 <Route path="/ceo-dashboard" element={<CeoDashboard />} />
@@ -126,8 +130,8 @@ function App() {
                 <Route path="/ceo-jobs-management" element={<CeoJobs />} />
                 <Route path="/ceo-manage-users/list" element={<List />} />
                 <Route
-                  path="/manage-users-ceo/permissions"
-                  element={<PermissionsMatrix />}
+                  path="/ceo-manage-users/permissions"
+                  element={<Permission />}
                 />
 
                 <Route path="/project-manager" element={<ProjectManager />} />
@@ -167,6 +171,7 @@ function App() {
                 <Route path="/banking" element={<Banking />} />
                 <Route path="/tax-gst" element={<TaxGst />} />
                 <Route path="/selection" element={<Selection />} />
+                <Route path={"/schedule"} element={<Schedule />} />
               </Routes>
 
               {/* Client Dashboard Content Start Here */}
@@ -178,8 +183,19 @@ function App() {
                 />
                 <Route path="/client-schedules" element={<ClientSchedule />} />
                 <Route path="/client-payments" element={<ClientPayments />} />
+
+
+
+
+
+
+                
+              <Route path="/daily-logs" element={<DailyLogsOverview/>} />
+              <Route path="/change-orders" element={<DashboardStats/>} />
               </Routes>
               {/* Client Dashboard Content End Here */}
+
+
             </div>
           </div>
         </>
