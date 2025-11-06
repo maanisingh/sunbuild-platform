@@ -11,7 +11,7 @@ import AdminDashboard from "./Components/AdminDashbaord/AdminDashboard";
 import CeoDashboard from "./Components/CeoDashbaord/CeoDashaboard";
 import ClientDashboard from "./Components/ClientDashbaord/ClientDashboard";
 import OwnerDashboard from "./Components/OwnerDashboard/OwerDashboard";
-import ProjectManager from "./Components/ProjectManager/ProjectManager";
+import ProjectManager from "./Components/ClientDashbaord/ClientPayments";
 import SalesManager from "./Components/SalesManager/SalesManagerOverview"; 
 import SubContractorDashboard from "./Components/SubConstractorDashboard/SubContractorDashboard";  
 import BookkeeperDashboard from "./Components/BookkeeperDashboard/BookkeeperDashboard"
