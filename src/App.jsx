@@ -30,8 +30,8 @@ import JobDashboard from "./Components/SubConstractorDashboard/JobDashboard";
 import ScheduleDashboard from "./Components/SubConstractorDashboard/ScheduleDashboard";
 import ToDo from "./Components/SubConstractorDashboard/ToDo";
 import ClientSelections from "./Components/ClientDashbaord/ClientSelections";
-import ClientSchedule from "./Components/ClientDashbaord/ClientSchedule";
-import ClientPayments from "./Components/ClientDashbaord/ClientPayments";
+import ClientSchedule from "./Components/ClientDashbaord/ClientSchedule.jsx";
+import ClientPayments from "./Components/ClientDashbaord/ClientPayments.jsx"
 import Activities from "./Components/SalesManager/Activities";
 import LeadManagement from "./Components/SalesManager/LeadManagement";
 import Proposals from "./Components/SalesManager/Proposals";

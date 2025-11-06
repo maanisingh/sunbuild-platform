@@ -143,7 +143,7 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
     ],
     subcontractor: [
       { name: "Overview", icon: faHandshake, path: "/subcontractor-dashboard" },
-      { name: "Jobs Management", icon: faBriefcase, path: "/jobs-management" },
+      { name: "Job Info", icon: faBriefcase, path: "/jobs-management" },
 
       { name: "Schedule RFIs", icon: faUsers, path: "/schedule-rfis" },
       { name: "To Do", icon: faUserGear, path: "/to-do" },
