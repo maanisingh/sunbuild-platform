@@ -12,7 +12,7 @@ import {
 } from "react-bootstrap";
 import { BsBuilding, BsPlus, BsGear, BsLightbulb } from "react-icons/bs";
 
-const JobManagment = () => {
+const JobsDashboard = () => {
   const [jobs, setJobs] = useState([
     {
       id: 1,
@@ -27,13 +27,13 @@ const JobManagment = () => {
     },
     {
       id: 2,
-      title: "South Shore Estate - Phase 2",
-      manager: "Sarah Johnson",
-      client: "Chen Family",
-      progress: 65,
-      budgetUsed: 592500,
-      budgetTotal: 950000,
-      deadline: "03/12/2025",
+      title: "Westfield Renovation",
+      manager: "Michael Torres",
+      client: "Garcia LLC",
+      progress: 20,
+      budgetUsed: 78000,
+      budgetTotal: 390000,
+      deadline: "08/15/2025",
       status: "Planning",
     },
   ]);
@@ -159,7 +159,7 @@ const JobManagment = () => {
                 <span className="fw-semibold small d-block mb-1">Progress</span>
                 <ProgressBar
                   now={job.progress}
-                  label={${job.progress}%}
+                  label={`${job.progress}%`}
                   variant="warning"
                   style={{ height: "8px" }}
                 />
@@ -200,7 +200,7 @@ const JobManagment = () => {
                     variant="light"
                     size="sm"
                     className="border rounded-3 d-flex align-items-center gap-1"
-                    onClick={() => alert(Configuring ${job.title})}
+                    onClick={() => alert(`Configuring ${job.title}`)}
                   >
                     <BsGear /> Configure
                   </Button>
@@ -250,7 +250,7 @@ const JobManagment = () => {
           <Col key={i}>
             <Card
               className="p-3 shadow-sm border-0 rounded-3 d-flex flex-column justify-content-between h-100"
-              onClick={() => alert(${ins.title} - ${ins.action})}
+              onClick={() => alert(`${ins.title} - ${ins.action}`)}
               style={{ cursor: "pointer" }}
             >
               <div className="d-flex align-items-center gap-2">
@@ -272,4 +272,4 @@ const JobManagment = () => {
   );
 };
 
-export default JobManagment;
+export default JobsDashboard;
