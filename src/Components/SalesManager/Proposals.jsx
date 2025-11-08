@@ -4,10 +4,10 @@ import { FaBuilding, FaFileAlt, FaRocket, FaDollarSign, FaCheck, FaChartLine, Fa
 
 const Proposals = () => {
   return (
-    <Container fluid style={{ padding: '20px', backgroundColor: '#f8f9fa', fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>
+    <Container fluid style={{ padding: '20px', backgroundColor: '#ffff', fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>
       {/* Header */}
       <div style={{
-        backgroundColor: '#FFF8E1',
+        backgroundColor: '#ffff',
         padding: '10px 15px',
         borderRadius: '8px',
         marginBottom: '20px',
