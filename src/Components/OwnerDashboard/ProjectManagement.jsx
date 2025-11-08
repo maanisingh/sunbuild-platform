@@ -1,9 +1,16 @@
-import React from 'react';
+// ProjectManagement.jsx
+import React, { useState } from 'react';
 import { Container, Row, Col, Button, ProgressBar } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faList, faFolderOpen } from '@fortawesome/free-solid-svg-icons';
-
+import AddProjectModal from './AddProjectModal'; // Import the modal component
+import AddChangeOrderModal from './AddChangeOrderModal';
+import ChangedOrderModal from './ChangedOrderModal';
 const ProjectManagement = () => {
+  // State for modal visibility
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showChangeOrderModal, setShowChangeOrderModal] = useState(false);
+  const [showViewChangeOrdersModal, setShowViewChangeOrdersModal] = useState(false);
   // Dummy project data — 3 projects
   const projects = [
     {
@@ -34,6 +41,21 @@ const ProjectManagement = () => {
       status: "Active"
     }
   ];
+
+  // Function to open the modal
+  const handleAddProject = () => {
+    setShowAddModal(true);
+  };
+
+  // Function to close the modal
+  const handleCloseModal = () => {
+    setShowAddModal(false);
+  };
+
+  const handleOpenChangeOrder = () => setShowChangeOrderModal(true);
+  const handleCloseChangeOrder = () => setShowChangeOrderModal(false);
+  const handleOpenViewChangeOrders = () => setShowViewChangeOrdersModal(true);
+  const handleCloseViewChangeOrders = () => setShowViewChangeOrdersModal(false);
 
   return (
     <div className="mb-4">
@@ -68,7 +90,7 @@ const ProjectManagement = () => {
       {/* Header: Project Management & Setup */}
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h5 className="fw-bold mb-0">Project Management & Setup</h5>
-        <Button variant="warning" size="sm" className="d-flex align-items-center gap-1">
+        <Button variant="warning" size="sm" className="d-flex align-items-center gap-1" onClick={handleAddProject}>
           <FontAwesomeIcon icon={faPlus} /> Add Project
         </Button>
       </div>
@@ -99,8 +121,8 @@ const ProjectManagement = () => {
             <Button
               variant={
                 project.status === "Active" ? "warning" :
-                project.status === "Test" ? "info" :
-                "secondary"
+                  project.status === "Test" ? "info" :
+                    "secondary"
               }
               size="sm"
               className="fw-bold"
@@ -135,10 +157,10 @@ const ProjectManagement = () => {
 
           {/* Action Buttons */}
           <div className="d-flex flex-wrap gap-2">
-            <Button variant="warning" size="sm">
+            <Button variant="warning" size="sm" onClick={handleOpenChangeOrder}>
               Add Change Order
             </Button>
-            <Button variant="primary" size="sm" className="d-flex align-items-center gap-1">
+            <Button variant="primary" size="sm" className="d-flex align-items-center gap-1" onClick={handleOpenViewChangeOrders}>
               <FontAwesomeIcon icon={faList} /> Change Orders
             </Button>
             <Button variant="warning" size="sm" className="ms-auto">
@@ -150,6 +172,17 @@ const ProjectManagement = () => {
           </div>
         </div>
       ))}
+
+      {/* Add Project Modal */}
+      <AddProjectModal show={showAddModal} onHide={handleCloseModal} />
+      <AddChangeOrderModal
+        show={showChangeOrderModal}
+        onHide={handleCloseChangeOrder}
+      />
+      <ChangedOrderModal
+        show={showViewChangeOrdersModal}
+        onHide={handleCloseViewChangeOrders}
+      />
     </div>
   );
 };

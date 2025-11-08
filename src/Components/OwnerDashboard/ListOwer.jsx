@@ -1,30 +1,88 @@
 import React, { useState } from "react";
+import AddUser from "./AddUser"; // Import the AddUser component
+import EditUserModal from "./EditUserModal"; // Import the EditUserModal component
+import ViewUserModal from "./ViewUserModal"; // Import the ViewUserModal component
 
 const ListOwer = () => {
   const [search, setSearch] = useState("");
-
-  const users = [
+  const [showAddUserModal, setShowAddUserModal] = useState(false);
+  const [showEditUserModal, setShowEditUserModal] = useState(false);
+  const [showViewUserModal, setShowViewUserModal] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [users, setUsers] = useState([
     {
+      userId: 1,
       name: "Sarah Johnson",
       email: "sarah@sunview.com",
       status: "Active",
       role: "Project Manager",
       projects: 4,
       last: "2 hours ago",
+      organization: "Aspen Homes",
+      phone: "555-123-4567"
     },
     {
+      userId: 2,
       name: "Michael Lee",
       email: "michael@sunview.com",
       status: "Active",
       role: "Project Manager",
       projects: 3,
       last: "3 hours ago",
+      organization: "Aspen Homes",
+      phone: "555-987-6543"
     },
-  ];
+  ]);
 
   const filteredUsers = users.filter((u) =>
     u.name.toLowerCase().includes(search.toLowerCase())
   );
+
+  const handleAddUser = (newUser) => {
+    // Add the new user to the users array
+    const userToAdd = {
+      userId: users.length + 1, // Generate a new ID
+      name: newUser.fullName,
+      email: newUser.email,
+      status: newUser.status,
+      role: newUser.userType,
+      projects: 0,
+      last: "Just now",
+      organization: newUser.organization,
+      phone: newUser.phone
+    };
+    
+    setUsers([...users, userToAdd]);
+    // Here you would also typically make an API call to save the user to your backend
+  };
+
+  const handleEditUser = (updatedUserData) => {
+    // Update the user in the users array
+    setUsers(users.map(user => 
+      user.userId === updatedUserData.userId 
+        ? {
+            ...user,
+            name: updatedUserData.fullName,
+            email: updatedUserData.email,
+            status: updatedUserData.status,
+            role: updatedUserData.userType,
+            organization: updatedUserData.organization,
+            phone: updatedUserData.phone
+          }
+        : user
+    ));
+    // Here you would also typically make an API call to update the user in your backend
+  };
+
+  const openEditModal = (user) => {
+    setSelectedUser(user);
+    setShowEditUserModal(true);
+  };
+
+  const openViewModal = (user) => {
+    setSelectedUser(user);
+    setShowViewUserModal(true);
+  };
 
   return (
     <>
@@ -156,6 +214,12 @@ const ListOwer = () => {
           height: 50px;
           border-radius: 50%;
           background: #a020f0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: white;
+          font-weight: 600;
+          font-size: 18px;
         }
         .org-user-info h4 {
           font-size: 1rem;
@@ -337,19 +401,19 @@ const ListOwer = () => {
           <div className="org-stats-list">
             <div className="org-stats-item">
               <span>Active Users</span>
-              <span>15</span>
+              <span>{users.filter(u => u.status === 'Active').length}</span>
             </div>
             <div className="org-stats-item">
               <span>Inactive Users</span>
-              <span>3</span>
+              <span>{users.filter(u => u.status === 'Inactive').length}</span>
             </div>
             <div className="org-stats-item">
               <span>Project Managers</span>
-              <span>4</span>
+              <span>{users.filter(u => u.role === 'Project Manager').length}</span>
             </div>
             <div className="org-stats-item">
               <span>Subcontractors</span>
-              <span>8</span>
+              <span>{users.filter(u => u.role === 'Subcontractor').length}</span>
             </div>
           </div>
         </div>
@@ -365,14 +429,19 @@ const ListOwer = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
-            <button className="org-add-btn">➕ Add User</button>
+            <button 
+              className="org-add-btn"
+              onClick={() => setShowAddUserModal(true)}
+            >
+              ➕ Add User
+            </button>
           </div>
         </div>
 
         {filteredUsers.map((u, i) => (
           <div key={i} className="org-user-card">
             <div className="org-user-left">
-              <div className="org-avatar"></div>
+              <div className="org-avatar">{u.name.split(' ').map(n => n[0]).join('')}</div>
               <div className="org-user-info">
                 <h4>{u.name}</h4>
                 <p>{u.email}</p>
@@ -384,31 +453,45 @@ const ListOwer = () => {
               <span className="org-projects">{u.projects} Projects</span>
               <span className="org-last">Last: {u.last}</span>
               <div className="org-actions">
-                <button className="org-icon-btn">👁</button>
-                <button className="org-icon-btn">✏</button>
+                <button 
+                  className="org-icon-btn"
+                  onClick={() => openViewModal(u)}
+                >
+                  👁
+                </button>
+                <button 
+                  className="org-icon-btn"
+                  onClick={() => openEditModal(u)}
+                >
+                  ✏
+                </button>
               </div>
             </div>
           </div>
         ))}
 
-        {/* Quick Actions */}
-        <div className="org-actions-section">
+        {/* Quick Actions
+       <div className="org-actions-section">
           <h3>Quick Actions</h3>
           {["Add Users", "Bulk Edit", "Import Users", "Export Report"].map(
             (item, i) => (
-              <div key={i} className="org-quick-card">
+              <div 
+                key={i} 
+                className="org-quick-card"
+                onClick={item === "Add Users" ? () => setShowAddUserModal(true) : undefined}
+              >
                 <div className="org-quick-left">
-                  <span>⚙</span>
+                  <span>⚙</span> 
                   <strong>{item}</strong>
                 </div>
                 <button className="org-plus-btn">+</button>
               </div>
             )
           )}
-        </div>
+        </div> */}
 
         {/* Insights */}
-        <div className="org-insights-header">
+        {/* <div className="org-insights-header">
           <h3>AI Insights & Recommendations</h3>
           <a href="#" className="org-insight-action">
             View All
@@ -439,8 +522,30 @@ const ListOwer = () => {
             </div>
             <span className="org-insight-action">Review</span>
           </div>
-        </div>
+        </div> */}
       </div>
+
+      {/* Add User Modal */}
+      <AddUser 
+        isOpen={showAddUserModal}
+        onClose={() => setShowAddUserModal(false)}
+        onSubmit={handleAddUser}
+      />
+
+      {/* Edit User Modal */}
+      <EditUserModal 
+        isOpen={showEditUserModal}
+        onClose={() => setShowEditUserModal(false)}
+        user={selectedUser}
+        onSubmit={handleEditUser}
+      />
+
+      {/* View User Modal */}
+      <ViewUserModal 
+        isOpen={showViewUserModal}
+        onClose={() => setShowViewUserModal(false)}
+        user={selectedUser}
+      />
     </>
   );
 };
