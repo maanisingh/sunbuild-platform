@@ -5,246 +5,294 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTrash, faEye } from '@fortawesome/free-solid-svg-icons';
 
 const SelectionsPage = () => {
-  const [selectedSection, setSelectedSection] = useState('Finishing Materials');
-  const [notes, setNotes] = useState('Standard'); // Default note as shown
-  const [images, setImages] = useState([]);
+    const [selectedSection, setSelectedSection] = useState('Finishing Materials');
+    const [notes, setNotes] = useState('Standard'); // Default note as shown
+    const [images, setImages] = useState([]);
 
-  // Sample data for Finishing Materials (as seen in screenshot)
-  const finishingMaterials = [
-    { label: 'Casing', materials: '', supplier: '' },
-    { label: 'Baseboard', materials: '', supplier: '' },
-    { label: 'Header', materials: '', supplier: '' },
-    { label: 'Doors', materials: '', supplier: '' },
-    { label: 'Hinges', materials: '', supplier: '' },
-    { label: 'Posts', materials: '', supplier: '' },
-    { label: 'Interior Railings', materials: '', supplier: '' },
-    { label: 'Spindles', materials: '', supplier: '' },
-    { label: 'Spindle Pattern', materials: '', supplier: '' },
-    { label: 'Interior Locks', materials: '', supplier: '' },
-    { label: 'Main Entry Lock', materials: '', supplier: '' },
-    { label: 'Toilet Paper Holders/Towel Bars', materials: '', supplier: '' },
-  ];
+    // Sample data for Finishing Materials (as seen in screenshot)
+    const finishingMaterials = [
+        { label: 'Casing', materials: '', supplier: '' },
+        { label: 'Baseboard', materials: '', supplier: '' },
+        { label: 'Header', materials: '', supplier: '' },
+        { label: 'Doors', materials: '', supplier: '' },
+        { label: 'Hinges', materials: '', supplier: '' },
+        { label: 'Posts', materials: '', supplier: '' },
+        { label: 'Interior Railings', materials: '', supplier: '' },
+        { label: 'Spindles', materials: '', supplier: '' },
+        { label: 'Spindle Pattern', materials: '', supplier: '' },
+        { label: 'Interior Locks', materials: '', supplier: '' },
+        { label: 'Main Entry Lock', materials: '', supplier: '' },
+        { label: 'Toilet Paper Holders/Towel Bars', materials: '', supplier: '' },
+    ];
 
-  // Sample data for Flooring (based on your screenshots)
-  const flooringData = [
-    { label: 'Front Entry', materials: '', supplier: '' },
-    { label: 'Mudroom Floor', materials: '', supplier: '' },
-    { label: 'Spice Kitchen Floor', materials: '', supplier: '' },
-    { label: '1st Floor Bathroom Floor', materials: '', supplier: '' },
-    { label: '2nd Floor Common Bathroom Floor', materials: '', supplier: '' },
-    { label: '2nd Floor Jack&Jill / 2nd Master Bathroom Floor', materials: '', supplier: '' },
-    { label: '2nd Floor Main Master Ensuite Floor', materials: '', supplier: '' },
-    { label: '2nd Floor Main Master Ensuite Shower Base', materials: '', supplier: '' },
-    { label: 'Laundry Floor', materials: '', supplier: '' },
-    { label: '1st Floor Bathroom Wall', materials: '', supplier: '' },
-    { label: '2nd Floor Common Bathroom Wall', materials: '', supplier: '' },
-    { label: '2nd Floor Jack&Jill / 2nd Master Bathroom Wall', materials: '', supplier: '' },
-    { label: '2nd Floor Main Master Ensuite Shower Wall', materials: '', supplier: '' },
-    { label: '2nd Floor Main Master Ensuite Walls (If Applicable)', materials: '', supplier: '' },
-    { label: 'Basement Side Entry (If Applicable)', materials: '', supplier: '' },
-    { label: 'Basement Wet Bar / Kitchen Floor (If Applicable)', materials: '', supplier: '' },
-    { label: 'Basement Bathroom Floor (If Applicable)', materials: '', supplier: '' },
-    { label: 'Basement Bathroom Wall (If Applicable)', materials: '', supplier: '' },
-  ];
+    // Sample data for Flooring (based on your screenshots)
+    const flooringData = [
+        { label: 'Front Entry', materials: '', supplier: '' },
+        { label: 'Mudroom Floor', materials: '', supplier: '' },
+        { label: 'Spice Kitchen Floor', materials: '', supplier: '' },
+        { label: '1st Floor Bathroom Floor', materials: '', supplier: '' },
+        { label: '2nd Floor Common Bathroom Floor', materials: '', supplier: '' },
+        { label: '2nd Floor Jack&Jill / 2nd Master Bathroom Floor', materials: '', supplier: '' },
+        { label: '2nd Floor Main Master Ensuite Floor', materials: '', supplier: '' },
+        { label: '2nd Floor Main Master Ensuite Shower Base', materials: '', supplier: '' },
+        { label: 'Laundry Floor', materials: '', supplier: '' },
+        { label: '1st Floor Bathroom Wall', materials: '', supplier: '' },
+        { label: '2nd Floor Common Bathroom Wall', materials: '', supplier: '' },
+        { label: '2nd Floor Jack&Jill / 2nd Master Bathroom Wall', materials: '', supplier: '' },
+        { label: '2nd Floor Main Master Ensuite Shower Wall', materials: '', supplier: '' },
+        { label: '2nd Floor Main Master Ensuite Walls (If Applicable)', materials: '', supplier: '' },
+        { label: 'Basement Side Entry (If Applicable)', materials: '', supplier: '' },
+        { label: 'Basement Wet Bar / Kitchen Floor (If Applicable)', materials: '', supplier: '' },
+        { label: 'Basement Bathroom Floor (If Applicable)', materials: '', supplier: '' },
+        { label: 'Basement Bathroom Wall (If Applicable)', materials: '', supplier: '' },
+    ];
 
-   const CabinetryAndOthers = [
-    { label: 'Main Kitchen Cabinet Style / Profile', materials: '', supplier: '' },
-    { label: 'Main Kitchen Cabinet Colour', materials: '', supplier: '' },
-    { label: 'Main Kitchen Cabinet Handle', materials: '', supplier: '' },
-    { label: 'Main Kitchen Island Cabinet Style / Profile', materials: '', supplier: '' },
-    { label: '2nd Floor Common Bathroom Floor', materials: '', supplier: '' },
-    { label: '2nd Floor Jack&Jill / 2nd Master Bathroom Floor', materials: '', supplier: '' },
-    { label: '2nd Floor Main Master Ensuite Floor', materials: '', supplier: '' },
-    { label: '2nd Floor Main Master Ensuite Shower Base', materials: '', supplier: '' },
-    { label: 'Laundry Floor', materials: '', supplier: '' },
-    { label: '1st Floor Bathroom Wall', materials: '', supplier: '' },
-    { label: '2nd Floor Common Bathroom Wall', materials: '', supplier: '' },
-    { label: '2nd Floor Jack&Jill / 2nd Master Bathroom Wall', materials: '', supplier: '' },
-    { label: '2nd Floor Main Master Ensuite Shower Wall', materials: '', supplier: '' },
-    { label: '2nd Floor Main Master Ensuite Walls (If Applicable)', materials: '', supplier: '' },
-    { label: 'Basement Side Entry (If Applicable)', materials: '', supplier: '' },
-    { label: 'Basement Wet Bar / Kitchen Floor (If Applicable)', materials: '', supplier: '' },
-    { label: 'Basement Bathroom Floor (If Applicable)', materials: '', supplier: '' },
-    { label: 'Basement Bathroom Wall (If Applicable)', materials: '', supplier: '' },
-  ];
+    const CabinetryAndOthers = [
+        { label: 'Main Kitchen Cabinet Style / Profile', materials: '', supplier: '' },
+        { label: 'Main Kitchen Cabinet Colour', materials: '', supplier: '' },
+        { label: 'Main Kitchen Cabinet Handle', materials: '', supplier: '' },
+        { label: 'Main Kitchen Island Cabinet Style / Profile', materials: '', supplier: '' },
+        { label: 'Main Kitchen Island Cabinet Colour', materials: '', supplier: '' },
+        { label: 'Main Kitchen Island Cabinet Handle', materials: '', supplier: '' },
+        { label: 'Spice Kitchen Cabinet Style / Profile (If Applicable)', materials: '', supplier: '' },
+        { label: 'Spice Kitchen Cabinet Colour (If Applicable)', materials: '', supplier: '' },
+        { label: 'Spice Kitchen Cabinet Handle (If Applicable)', materials: '', supplier: '' },
+        { label: 'Bathroom Cabinet Style / Profile', materials: '', supplier: '' },
+        { label: 'Bathroom Cabinet Colour', materials: '', supplier: '' },
+        { label: 'Bathroom Cabinet Handle', materials: '', supplier: '' },
+        { label: 'Primary Master Bathroom Cabinet Style / Profile', materials: '', supplier: '' },
+        { label: 'Primary Master Bathroom Cabinet Colour', materials: '', supplier: '' },
+        { label: 'Primary Master Bathroom Cabinet Handle', materials: '', supplier: '' },
+        { label: 'Laundry Cabinet Style / Profile', materials: '', supplier: '' },
+        { label: 'Laundry Cabinet Colour', materials: '', supplier: '' },
+        { label: 'Laundry Cabinet Handle', materials: '', supplier: '' },
+        { label: 'Basement Wet Bar / Kitchen Cabinet Style / Profile (If Applicable)', materials: '', supplier: '' },
+        { label: 'Basement Wet Bar / Kitchen Cabinet Colour (If Applicable)', materials: '', supplier: '' },
+        { label: 'Basement Wet Bar / Kitchen Cabinet Handle (If Applicable)', materials: '', supplier: '' },
+        { label: 'Basement Bathroom Cabinet Style / Profile (If Applicable)Laundry Cabinet Handle', materials: '', supplier: '' },
+        { label: 'Basement Bathroom Cabinet  Colour (If Applicable)Laundry Cabinet Handle', materials: '', supplier: '' },
+        { label: 'Basement Bathroom  Cabinet Handle (If Applicable)Laundry Cabinet Handle', materials: '', supplier: '' },
+    ];
+    const PaintData = [
+        { label: 'Primary Wall Paint', materials: '', supplier: '' },
+        { label: 'Feature Wall Paint (If Applicable)', materials: '', supplier: '' },
+        { label: 'Doors', materials: '', supplier: '' },
+        { label: 'Baseboards / Casings', materials: '', supplier: '' },
+        { label: 'Railing Frame', materials: '', supplier: '' },
+        { label: 'Any Highlights', materials: '', supplier: '' },
+    ];
+    const PlumbingData = [
+        { label: 'Main Kitchen Sink', materials: '', supplier: '' },
+        { label: 'Spice Kitchen Sink (If Applicable', materials: '', supplier: '' },
+        { label: 'Bathroom Sinks', materials: '', supplier: '' },
+        { label: 'Toilets', materials: '', supplier: '' },
+        { label: 'Bathroom Taps', materials: '', supplier: '' },
+        { label: 'Kitchen Tap', materials: '', supplier: '' },
+        { label: 'Spice Kitchen Tap (If Applicable)', materials: '', supplier: '' },
+        { label: 'Shower Taps', materials: '', supplier: '' },
+        { label: '1st Floor Shower / Tub', materials: '', supplier: '' },
+        { label: '2nd Floor Common Bathroom Shower / Tub', materials: '', supplier: '' },
+        { label: '2nd Floor Jack&Jill / 2nd Master Bathroom Shower / Tub', materials: '', supplier: '' },
+        { label: '2nd Floor Main Master Ensuite Tub', materials: '', supplier: '' },
+        { label: 'Basement Wet Bar / Kitchen Sink (If Applicable)', materials: '', supplier: '' },
+        { label: 'Basement Bathroom Sink (If Applicable)', materials: '', supplier: '' },
+        { label: 'Basement Bathroom Tap (If Applicable)', materials: '', supplier: '' },
+        { label: 'Basement Wet Bar / Kitchen Tap (If Applicable)', materials: '', supplier: '' },
+    ];
 
-  // Handle file upload
-  const handleFileUpload = (e) => {
-    const files = Array.from(e.target.files);
-    const newImages = files.map(file => ({
-      id: Math.random().toString(36).substr(2, 9),
-      name: file.name,
-      url: URL.createObjectURL(file),
-      file: file
-    }));
-    setImages(prev => [...prev, ...newImages]);
-  };
+    const MirrorAndGlasswork = [
+        { label: '1st Floor Bathroom Vanity Mirror', materials: '', supplier: '' },
+        { label: '2nd Floor Common Bathroom Vanity Mirror', materials: '', supplier: '' },
+        { label: '2nd Floor Jack&Jill / 2nd Master Bathroom Vanity Mirror', materials: '', supplier: '' },
+        { label: '2nd Floor Primary Master Ensuite Vanity Mirror', materials: '', supplier: '' },
+        { label: 'Basement Bathroom Vanity Mirror (If Applicable)', materials: '', supplier: '' },
+    ];
 
-  // Handle image removal
-  const removeImage = (id) => {
-    setImages(prev => prev.filter(img => img.id !== id));
-  };
+    // Handle file upload
+    const handleFileUpload = (e) => {
+        const files = Array.from(e.target.files);
+        const newImages = files.map(file => ({
+            id: Math.random().toString(36).substr(2, 9),
+            name: file.name,
+            url: URL.createObjectURL(file),
+            file: file
+        }));
+        setImages(prev => [...prev, ...newImages]);
+    };
 
-  // Handle form submission
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    alert('Selections submitted successfully!');
-    // You can add your API call here
-  };
+    // Handle image removal
+    const removeImage = (id) => {
+        setImages(prev => prev.filter(img => img.id !== id));
+    };
 
-  // Get current section data
-  const getCurrentSectionData = () => {
-    if (selectedSection === 'Finishing Materials') {
-      return finishingMaterials;
-    } else if (selectedSection === 'Flooring') {
-      return flooringData;
-    }
-    // Add more sections as needed
-    return [];
-  };
+    // Handle form submission
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        alert('Selections submitted successfully!');
+        // You can add your API call here
+    };
 
-  // Update item value in current section
-  const updateItemValue = (index, field, value) => {
-    const currentData = getCurrentSectionData();
-    const updated = [...currentData];
-    updated[index][field] = value;
-    // Since we're not storing this in state yet, you might want to add a state for each section later
-    // For now, this will work for display but won't persist changes between re-renders
-    // To make it persistent, you'd need to store each section's data in state
-  };
+    // Get current section data
+    const getCurrentSectionData = () => {
+        if (selectedSection === 'Finishing Materials') {
+            return finishingMaterials;
+        } else if (selectedSection === 'Flooring') {
+            return flooringData;
+        } else if (selectedSection === 'Cabinetry & Others') {
+            return CabinetryAndOthers;
+        } else if (selectedSection === 'Paint') {
+            return PaintData;
+        } else if(selectedSection === 'Plumbing') {
+            return PlumbingData;
+        } else if(selectedSection === 'Mirror & Glasswork') {
+            return MirrorAndGlasswork;
+        }
+        // Add more sections as needed
+        return [];
+    };
 
-  return (
-    <div className="p-4 bg-white" style={{ minHeight: '100vh' }}>
-      {/* Section Selector */}
-      <div className="mb-4">
-        <Form.Group controlId="sectionSelector" className='d-flex align-items-center'>
-          <Form.Label className="fw-bold m-2">Choose a Section:</Form.Label>
-          <Form.Select
-            value={selectedSection}
-            onChange={(e) => setSelectedSection(e.target.value)}
-            className="w-auto"
-          >
-            <option>Finishing Materials</option>
-            <option>Flooring</option>
-            <option>Cabinetry & Others</option>
-            <option>Paint</option>
-            <option>Plumbing</option>
-            <option>Mirror & Glasswork</option>
-          </Form.Select>
-        </Form.Group>
-      </div>
+    // Update item value in current section
+    const updateItemValue = (index, field, value) => {
+        const currentData = getCurrentSectionData();
+        const updated = [...currentData];
+        updated[index][field] = value;
+        // Since we're not storing this in state yet, you might want to add a state for each section later
+        // For now, this will work for display but won't persist changes between re-renders
+        // To make it persistent, you'd need to store each section's data in state
+    };
 
-      {/* Main Content */}
-      <div className="bg-white p-4 rounded shadow-sm">
-        {/* Dynamic Header */}
-        <h6 className="text-center fw-bold mb-4">{selectedSection.toUpperCase()}</h6>
+    return (
+        <div className="p-4 bg-white" style={{ minHeight: '100vh' }}>
+            {/* Section Selector */}
+            <div className="mb-4">
+                <Form.Group controlId="sectionSelector" className='d-flex align-items-center'>
+                    <Form.Label className="fw-bold m-2">Choose a Section:</Form.Label>
+                    <Form.Select
+                        value={selectedSection}
+                        onChange={(e) => setSelectedSection(e.target.value)}
+                        className="w-auto"
+                    >
+                        <option>Finishing Materials</option>
+                        <option>Flooring</option>
+                        <option>Cabinetry & Others</option>
+                        <option>Paint</option>
+                        <option>Plumbing</option>
+                        <option>Mirror & Glasswork</option>
+                    </Form.Select>
+                </Form.Group>
+            </div>
 
-        {/* Material List - Match Screenshot Layout */}
-        <div className="mb-4">
-          {getCurrentSectionData().map((item, index) => (
-            <Row key={index} className="align-items-center mb-3 g-3">
-              <Col md={3}>
-                <Form.Label className="mb-0">{item.label}</Form.Label>
-              </Col>
-              <Col md={4}>
-                <Form.Control
-                  type="text"
-                  placeholder="Enter Materials"
-                  value={item.materials}
-                  onChange={(e) => updateItemValue(index, 'materials', e.target.value)}
-                  className="shadow-sm border rounded"
-                />
-              </Col>
-              <Col md={4}>
-                <Form.Control
-                  type="text"
-                  placeholder="Enter Supplier"
-                  value={item.supplier}
-                  onChange={(e) => updateItemValue(index, 'supplier', e.target.value)}
-                  className="shadow-sm border rounded"
-                />
-              </Col>
-            </Row>
-          ))}
-        </div>
+            {/* Main Content */}
+            <div className="bg-white p-4 rounded shadow-sm">
+                {/* Dynamic Header */}
+                <h6 className="text-center fw-bold mb-4">{selectedSection.toUpperCase()}</h6>
 
-        {/* Additional Notes & Attach Images - Match Screenshot Layout */}
-        <Row className="g-4">
-          <Col md={6}>
-            <Form.Group controlId="additionalNotes">
-              <Form.Label className="fw-bold">Additional Finishings Notes</Form.Label>
-              <Form.Control
-                as="textarea"
-                rows={4}
-                placeholder="Type here..."
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                className="shadow-sm border rounded"
-              />
-            </Form.Group>
-          </Col>
-
-          <Col md={6}>
-            <Form.Group controlId="attachImages">
-              <Form.Label className="fw-bold">Attach Images</Form.Label>
-              <Form.Control
-                type="file"
-                multiple
-                onChange={handleFileUpload}
-                className="shadow-sm mb-2 border rounded"
-              />
-
-              {/* Image Preview - Show Thumbnails with View Buttons */}
-              {images.length > 0 && (
-                <div className="border rounded p-3">
-                  <div className="d-flex flex-wrap gap-3">
-                    {images.map((image) => (
-                      <div key={image.id} className="d-flex flex-column align-items-center">
-                        <div className="position-relative mb-2" style={{ width: '150px', height: '150px', overflow: 'hidden', borderRadius: '8px' }}>
-                          <img
-                            src={image.url}
-                            alt={image.name}
-                            className="img-fluid w-100 h-100 object-fit-cover"
-                          />
-                        </div>
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          onClick={() => window.open(image.url, '_blank')}
-                          className="mt-2"
-                        >
-                          View
-                        </Button>
-                      </div>
+                {/* Material List - Match Screenshot Layout */}
+                <div className="mb-4">
+                    {getCurrentSectionData().map((item, index) => (
+                        <Row key={index} className="align-items-center mb-3 g-3">
+                            <Col md={3}>
+                                <Form.Label className="mb-0">{item.label}</Form.Label>
+                            </Col>
+                            <Col md={4}>
+                                <Form.Control
+                                    type="text"
+                                    placeholder="Enter Materials"
+                                    value={item.materials}
+                                    onChange={(e) => updateItemValue(index, 'materials', e.target.value)}
+                                    className="shadow-sm border rounded"
+                                />
+                            </Col>
+                            <Col md={4}>
+                                <Form.Control
+                                    type="text"
+                                    placeholder="Enter Supplier"
+                                    value={item.supplier}
+                                    onChange={(e) => updateItemValue(index, 'supplier', e.target.value)}
+                                    className="shadow-sm border rounded"
+                                />
+                            </Col>
+                        </Row>
                     ))}
-                  </div>
                 </div>
-              )}
 
-              {/* Placeholder for no images */}
-              {images.length === 0 && (
-                <div className="border rounded p-3 text-center text-muted">
-                  Add Images here
+                {/* Additional Notes & Attach Images - Match Screenshot Layout */}
+                <Row className="g-4">
+                    <Col md={6}>
+                        <Form.Group controlId="additionalNotes">
+                            <Form.Label className="fw-bold">Additional Finishings Notes</Form.Label>
+                            <Form.Control
+                                as="textarea"
+                                rows={4}
+                                placeholder="Type here..."
+                                value={notes}
+                                onChange={(e) => setNotes(e.target.value)}
+                                className="shadow-sm border rounded"
+                            />
+                        </Form.Group>
+                    </Col>
+
+                    <Col md={6}>
+                        <Form.Group controlId="attachImages">
+                            <Form.Label className="fw-bold">Attach Images</Form.Label>
+                            <Form.Control
+                                type="file"
+                                multiple
+                                onChange={handleFileUpload}
+                                className="shadow-sm mb-2 border rounded"
+                            />
+
+                            {/* Image Preview - Show Thumbnails with View Buttons */}
+                            {images.length > 0 && (
+                                <div className="border rounded p-3">
+                                    <div className="d-flex flex-wrap gap-3">
+                                        {images.map((image) => (
+                                            <div key={image.id} className="d-flex flex-column align-items-center">
+                                                <div className="position-relative mb-2" style={{ width: '150px', height: '150px', overflow: 'hidden', borderRadius: '8px' }}>
+                                                    <img
+                                                        src={image.url}
+                                                        alt={image.name}
+                                                        className="img-fluid w-100 h-100 object-fit-cover"
+                                                    />
+                                                </div>
+                                                <Button
+                                                    variant="primary"
+                                                    size="sm"
+                                                    onClick={() => window.open(image.url, '_blank')}
+                                                    className="mt-2"
+                                                >
+                                                    View
+                                                </Button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Placeholder for no images */}
+                            {images.length === 0 && (
+                                <div className="border rounded p-3 text-center text-muted">
+                                    Add Images here
+                                </div>
+                            )}
+                        </Form.Group>
+                    </Col>
+                </Row>
+
+                {/* Submit Button - Match Screenshot Style */}
+                <div className="text-center mt-5">
+                    <Button
+                        variant="warning"
+                        size="lg"
+                        className="px-5 py-2 fw-bold rounded-pill"
+                        onClick={handleSubmit}
+                    >
+                        Submit
+                    </Button>
                 </div>
-              )}
-            </Form.Group>
-          </Col>
-        </Row>
-
-        {/* Submit Button - Match Screenshot Style */}
-        <div className="text-center mt-5">
-          <Button
-            variant="warning"
-            size="lg"
-            className="px-5 py-2 fw-bold rounded-pill"
-            onClick={handleSubmit}
-          >
-            Submit
-          </Button>
+            </div>
         </div>
-      </div>
-    </div>
-  );
+    );
 };
 
 export default SelectionsPage;

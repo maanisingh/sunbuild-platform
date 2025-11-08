@@ -4,9 +4,19 @@ import { Container, Row, Col, Button } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUser, faHome, faDollarSign, faFilePdf, faEdit } from '@fortawesome/free-solid-svg-icons';
 import StatementOfAdjustmentsModal from './StatementOfAdjustmentsModal';
-
+import EditSOA from './EditSOA';
 const ProjectOverview = ({ project }) => {
   const [showSOAModal, setShowSOAModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+
+  const handleOpenEdit = () => setShowEditModal(true);
+  const handleCloseEdit = () => setShowEditModal(false);
+
+  // Function to handle saving edited data
+  const handleSaveEdit = (editedData) => {
+    console.log("Saved edited data:", editedData);
+    // You can update your project state here or send to API
+  };
 
   const handleOpenSOA = () => setShowSOAModal(true);
   const handleCloseSOA = () => setShowSOAModal(false);
@@ -66,6 +76,7 @@ const ProjectOverview = ({ project }) => {
               fontWeight: 'bold',
               borderRadius: '6px'
             }}
+            onClick={handleOpenEdit}
           >
             <FontAwesomeIcon icon={faEdit} /> Edit
           </Button>
@@ -185,6 +196,8 @@ const ProjectOverview = ({ project }) => {
 
       {/* SOA Modal (still a modal — makes sense for print/export view) */}
       <StatementOfAdjustmentsModal show={showSOAModal} onHide={handleCloseSOA} />
+      {/* Edit Modal */}
+      <EditSOA show={showEditModal} onHide={handleCloseEdit} project={data} onSave={handleSaveEdit} />
     </Container>
   );
 };
