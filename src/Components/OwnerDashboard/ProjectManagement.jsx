@@ -1,0 +1,157 @@
+import React from 'react';
+import { Container, Row, Col, Button, ProgressBar } from 'react-bootstrap';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus, faList, faFolderOpen } from '@fortawesome/free-solid-svg-icons';
+
+const ProjectManagement = () => {
+  // Dummy project data — 3 projects
+  const projects = [
+    {
+      name: "KasasTest",
+      manager: "udbhav",
+      client: "udbhav",
+      progress: 0,
+      budget: "$123,454,324",
+      deadline: "10/14/25",
+      status: "Active"
+    },
+    {
+      name: "Test",
+      manager: "udbhav",
+      client: "udbhav",
+      progress: 0,
+      budget: "$222",
+      deadline: "10/20/25",
+      status: "Test"
+    },
+    {
+      name: "Sunbuild Custom View",
+      manager: "udbhav",
+      client: "udbhav",
+      progress: 0,
+      budget: "$54,761",
+      deadline: "12/04/25",
+      status: "Active"
+    }
+  ];
+
+  return (
+    <div className="mb-4">
+      {/* Job Statistics */}
+      <div
+        className="p-3 mb-3"
+        style={{
+          backgroundColor: '#fff',
+          border: '1px solid #e9ecef',
+          borderRadius: '8px',
+        }}
+      >
+        <h6 className="fw-bold mb-2">Job Statistics</h6>
+        <div className="d-flex justify-content-between mb-1">
+          <span>Active Projects</span>
+          <span>5</span>
+        </div>
+        <div className="d-flex justify-content-between mb-1">
+          <span>Completed</span>
+          <span>0</span>
+        </div>
+        <div className="d-flex justify-content-between mb-1">
+          <span>In Planning</span>
+          <span>0</span>
+        </div>
+        <div className="d-flex justify-content-between">
+          <span>Upcoming Deadlines</span>
+          <span>1</span>
+        </div>
+      </div>
+
+      {/* Header: Project Management & Setup */}
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        <h5 className="fw-bold mb-0">Project Management & Setup</h5>
+        <Button variant="warning" size="sm" className="d-flex align-items-center gap-1">
+          <FontAwesomeIcon icon={faPlus} /> Add Project
+        </Button>
+      </div>
+
+      {/* Render All Projects */}
+      {projects.map((project, index) => (
+        <div
+          key={index}
+          className="p-3 mb-3"
+          style={{
+            border: index === 0 ? '2px dotted #dc3545' : index === 1 ? '2px dotted #0d6efd' : '2px dotted #6c757d',
+            borderRadius: '8px',
+            backgroundColor: '#fff',
+            position: 'relative',
+          }}
+        >
+          {/* Project Name */}
+          <div className="d-flex justify-content-between align-items-start mb-3">
+            <div>
+              <h6 className="fw-bold text-primary mb-1">{project.name}</h6>
+              <div className="small text-muted mb-1">
+                <strong>Project Manager:</strong> {project.manager}
+              </div>
+              <div className="small text-muted">
+                <strong>Client Name:</strong> {project.client}
+              </div>
+            </div>
+            <Button
+              variant={
+                project.status === "Active" ? "warning" :
+                project.status === "Test" ? "info" :
+                "secondary"
+              }
+              size="sm"
+              className="fw-bold"
+              style={{ fontSize: '0.8rem', padding: '4px 12px' }}
+            >
+              {project.status}
+            </Button>
+          </div>
+
+          {/* Progress, Budget, Deadline */}
+          <div className="row g-3 mb-3">
+            <Col md={6}>
+              <div>
+                <div className="small fw-medium mb-1">Progress</div>
+                <ProgressBar now={project.progress} variant="primary" label={`${project.progress}%`} />
+              </div>
+            </Col>
+            <Col md={3}>
+              <div>
+                <div className="small fw-medium mb-1">Budget Utilization</div>
+                <div className="fw-bold">{project.budget}</div>
+                <div className="small text-muted">Utilized/Budget</div>
+              </div>
+            </Col>
+            <Col md={3}>
+              <div>
+                <div className="small fw-medium mb-1">Deadline</div>
+                <div className="fw-bold">{project.deadline}</div>
+              </div>
+            </Col>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="d-flex flex-wrap gap-2">
+            <Button variant="warning" size="sm">
+              Add Change Order
+            </Button>
+            <Button variant="primary" size="sm" className="d-flex align-items-center gap-1">
+              <FontAwesomeIcon icon={faList} /> Change Orders
+            </Button>
+            <Button variant="warning" size="sm" className="ms-auto">
+              Add Selections
+            </Button>
+            <Button variant="light" size="sm" className="d-flex align-items-center gap-1">
+              <FontAwesomeIcon icon={faFolderOpen} /> Selections
+            </Button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export default ProjectManagement;

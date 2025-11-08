@@ -1,6 +1,10 @@
 import React from 'react';
 import { Container, Row, Col, Card, ProgressBar } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+
+import { MdOutlineCalendarToday } from 'react-icons/md';
+
+// 👇 Existing icons ke saath add karein
 import {
   faBriefcase,
   faClock,
@@ -15,10 +19,16 @@ import {
   faTruck,
   faChevronLeft,
   faChevronRight,
+  faChevronDown ,
+  faChevronUp,
+  faChartLine,
+  faStar, // 👈 Ye add karein
 } from '@fortawesome/free-solid-svg-icons';
-import { MdOutlineCalendarToday } from 'react-icons/md';
-
+// 👇 Ye line add karein
+import  { useState } from 'react';
 const OwnerDashboard = () => {
+
+  const [isOrgDropdownOpen, setIsOrgDropdownOpen] = useState(false);
   // For calendar
   const now = new Date();
   const currentMonth = now.toLocaleString('default', { month: 'long' });
@@ -48,30 +58,168 @@ const OwnerDashboard = () => {
     <div className="">
       {/* HEADER */}
       <div
-        className="d-flex align-items-center p-3 rounded mb-4"
+      className="d-flex align-items-center p-3 rounded mb-2"
+      style={{
+        backgroundColor: '#FFF8E1',
+        borderRadius: '16px 16px 0 0',
+        border: '1px solid #d6c99d',
+      }}
+    >
+      <div
+        className="d-flex align-items-center justify-content-center text-white rounded me-3"
         style={{
-          backgroundColor: '#FFF8E1',
-          borderRadius: '16px 16px 0 0',
-          border: '1px solid #d6c99d',
+          width: '30px',
+          height: '30px',
+          backgroundColor: '#9C27B0',
+          borderRadius: '10px',
         }}
       >
-        <div
-          className="d-flex align-items-center justify-content-center text-white rounded me-3"
-          style={{
-            width: '30px',
-            height: '30px',
-            backgroundColor: '#9C27B0',
-            borderRadius: '10px',
-          }}
-        >
-          <FontAwesomeIcon icon={faBriefcase} />
+        <FontAwesomeIcon icon={faBriefcase} />
+      </div>
+      <div>
+        <h6 className="mb-0 fw-semibold" style={{ color: '#333' }}>
+          Organization Management
+        </h6>
+      </div>
+
+      {/* 👇 Dropdown Toggle Icon - Right Aligned */}
+      <div
+        className="ms-auto d-flex align-items-center justify-content-center"
+        style={{
+          width: '32px',
+          height: '32px',
+          borderRadius: '8px',
+          backgroundColor: '#f0e6ff',
+          cursor: 'pointer',
+        }}
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsOrgDropdownOpen(!isOrgDropdownOpen);
+        }}
+      >
+
+
+        <FontAwesomeIcon
+          icon={faChevronUp}
+          size="sm"
+          style={{ color: '#666', cursor: 'pointer' }}
+
+        />
+      </div>
+    </div>
+
+  {/* 👇 Dropdown Panel - Exact Design as per your image */}
+{isOrgDropdownOpen && (
+  <div
+    className="mb-4"
+    style={{
+      width: '100%',
+      maxWidth: '1200px',
+      marginLeft: 'auto',
+      marginRight: '24px',
+      zIndex: 1000,
+    }}
+  >
+    <div
+      className="p-3 rounded shadow-sm"
+      style={{
+        backgroundColor: '#fff',
+        border: '1px solid #e0e0e0',
+        borderRadius: '8px',
+        padding: '16px',
+      }}
+    >
+      {/* Organizations Header Bar */}
+    
+
+      {/* Organization 1 */}
+      <div className="mb-4">
+        <div className="d-flex align-items-center mb-2">
+          <div
+            className="d-flex align-items-center justify-content-center rounded-circle me-2"
+            style={{ width: '24px', height: '24px', backgroundColor: '#6c5ce7' }}
+          >
+            <FontAwesomeIcon icon={faStar} className="text-white" size="xs" />
+          </div>
+          <div>
+            <div className="fw-bold">Aspen Homes</div>
+            <small className="text-muted">Quality. Trust. Excellence.</small>
+          </div>
         </div>
-        <div>
-          <h6 className="mb-0 fw-semibold" style={{ color: '#333' }}>
-            Organization Management
-          </h6>
+
+        <div className="row g-3">
+          {[
+            { label: 'Users', value: '1', percent: '200.00%' },
+            { label: 'Active Projects', value: '2', percent: '200.00%' },
+            { label: 'Completed', value: '2', percent: '200.00%' },
+            { label: 'Growth', value: '2', percent: '200.00%' },
+            { label: 'Deadlines', value: '2', percent: '200.00%' },
+            { label: 'Revenue', value: '2', percent: '200.00%' },
+          ].map((item, idx) => (
+            <div key={idx} className="col-md-2">
+              <div
+                className="p-3 bg-white border rounded shadow-sm"
+                style={{ height: '100%', display: 'flex', flexDirection: 'column' }}
+              >
+                <div className="d-flex justify-content-between mb-1">
+                  <span className="fw-medium" style={{ fontSize: '0.85rem' }}>{item.label}</span>
+                  <span className="text-success" style={{ fontSize: '0.75rem' }}>{item.percent}</span>
+                </div>
+                <div className="d-flex justify-content-between align-items-end">
+                  <span className="fw-bold" style={{ fontSize: '1rem' }}>{item.value}</span>
+                  <FontAwesomeIcon icon={faChartLine} size="xs" className="text-success" />
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
+
+      {/* Organization 2 */}
+      <div className="mb-4">
+        <div className="d-flex align-items-center mb-2">
+          <div
+            className="d-flex align-items-center justify-content-center rounded-circle me-2"
+            style={{ width: '24px', height: '24px', backgroundColor: '#6c5ce7' }}
+          >
+            <FontAwesomeIcon icon={faStar} className="text-white" size="xs" />
+          </div>
+          <div>
+            <div className="fw-bold">Sunview Custom Homes</div>
+            <small className="text-muted">Building Dreams, One Home at a Time</small>
+          </div>
+        </div>
+
+        <div className="row g-3">
+          {[
+            { label: 'Users', value: '1', percent: '200.00%' },
+            { label: 'Active Projects', value: '2', percent: '200.00%' },
+            { label: 'Completed', value: '2', percent: '200.00%' },
+            { label: 'Growth', value: '2', percent: '200.00%' },
+            { label: 'Deadlines', value: '2', percent: '200.00%' },
+            { label: 'Revenue', value: '2', percent: '200.00%' },
+          ].map((item, idx) => (
+            <div key={idx} className="col-md-2">
+              <div
+                className="p-3 bg-white border rounded shadow-sm"
+                style={{ height: '100%', display: 'flex', flexDirection: 'column' }}
+              >
+                <div className="d-flex justify-content-between mb-1">
+                  <span className="fw-medium" style={{ fontSize: '0.85rem' }}>{item.label}</span>
+                  <span className="text-success" style={{ fontSize: '0.75rem' }}>{item.percent}</span>
+                </div>
+                <div className="d-flex justify-content-between align-items-end">
+                  <span className="fw-bold" style={{ fontSize: '1rem' }}>{item.value}</span>
+                  <FontAwesomeIcon icon={faChartLine} size="xs" className="text-success" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+)}
 
       <Row>
         {/* Recent Jobs */}
@@ -462,6 +610,11 @@ const OwnerDashboard = () => {
           </Card>
         </Col>
       </Row>
+
+
+
+
+
     </div>
   );
 };
