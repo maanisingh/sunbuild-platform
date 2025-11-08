@@ -83,6 +83,7 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
     ],
     owner: [
       { name: "Overview", icon: faUserTag, path: "/owner-dashboard" },
+      { name: "Project Management", icon: faBriefcase, path: "/project-management-owner" },
       { name: "Jobs Management", icon: faBriefcase, path: "/jobs-management" },
       {
         name: "Manage Users",
@@ -102,6 +103,9 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
     ],
     ceo: [
       { name: "Overview", icon: faUserTie, path: "/ceo-dashboard" },
+
+
+      
       {
         name: "Jobs Management",
         icon: faBriefcase,

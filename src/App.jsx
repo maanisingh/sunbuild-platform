@@ -50,6 +50,7 @@ import DailyLogsOverview from "./Components/ProjectManager/DailyLogsOverview.jsx
 import DashboardStats from "./Components/ProjectManager/DashboardStats.jsx";
 import Schedule from "./Components/ProjectManager/Schedule.jsx";
 import BookKeeperPayments from "./Components/BookkeeperDashboard/BookkeeperPayments.jsx";
+import ProjectManagement from "./Components/OwnerDashboard/ProjectManagement.jsx";
 
 function App() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -192,6 +193,11 @@ function App() {
                 
               <Route path="/daily-logs" element={<DailyLogsOverview/>} />
               <Route path="/change-orders" element={<DashboardStats/>} />
+
+
+              <Route path="/project-management-owner" element={<ProjectManagement/>} />
+
+              
               </Routes>
               {/* Client Dashboard Content End Here */}
 
