@@ -51,7 +51,8 @@ import DashboardStats from "./Components/ProjectManager/DashboardStats.jsx";
 import Schedule from "./Components/ProjectManager/Schedule.jsx";
 import BookKeeperPayments from "./Components/BookkeeperDashboard/BookkeeperPayments.jsx";
 import ProjectManagement from "./Components/OwnerDashboard/ProjectManagement.jsx";
-
+import ProjectOverview from "./Components/OwnerDashboard/ProjectOverview.jsx";
+import SelectionsPage from "./Components/OwnerDashboard/SelectionPage.jsx";
 function App() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
@@ -196,6 +197,8 @@ function App() {
 
 
               <Route path="/project-management-owner" element={<ProjectManagement/>} />
+              <Route path="/project-management-owner/:id" element={<ProjectOverview />} />
+              <Route path="/selections/:projectName" element={<SelectionsPage /> } />
 
               
               </Routes>

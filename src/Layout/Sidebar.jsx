@@ -22,6 +22,7 @@ import {
   faPercent,
   faPlay,
   faCheckCircle,
+  faBuilding, // Optional: for company icon
 } from "@fortawesome/free-solid-svg-icons";
 import "./Sidebar.css";
 
@@ -29,12 +30,28 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [userRole, setUserRole] = useState("admin");
+  const [openSubmenu, setOpenSubmenu] = useState(null);
 
-  const [openSubmenu, setOpenSubmenu] = useState(null); // Track which menu is open
+  // 🏢 Company selector state
+  const [selectedCompany, setSelectedCompany] = useState("");
+  const [isCompanyDropdownOpen, setIsCompanyDropdownOpen] = useState(false);
+  const [companies, setCompanies] = useState([]);
 
   useEffect(() => {
     const role = (localStorage.getItem("userRole") || "admin").toLowerCase();
     setUserRole(role);
+
+    // 📦 Mock company data — replace with real API fetch
+    if (role === "owner") {
+      const mockCompanies = [
+        { id: 1, name: "Aspen Homes & Engineering Ltd" },
+        { id: 2, name: "Sunview Custom Homes Pvt. Ltd." },
+        { id: 3, name: "Brilliance Homes" },
+        { id: 4, name: "null" },
+      ];
+      setCompanies(mockCompanies);
+      setSelectedCompany(mockCompanies[0]?.name || "");
+    }
   }, []);
 
   const isActive = (path) => location.pathname === path;
@@ -42,8 +59,9 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
   const handleNavigate = (path) => {
     navigate(path);
     setOpenSubmenu(null);
+    setIsCompanyDropdownOpen(false); // Close company dropdown on nav
     if (window.innerWidth <= 768 && onMobileToggle) {
-      onMobileToggle(); // Close sidebar after nav on mobile
+      onMobileToggle();
     }
     if (window.innerWidth <= 768) setCollapsed(true);
   };
@@ -52,7 +70,6 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
     setOpenSubmenu(openSubmenu === menuName ? null : menuName);
   };
 
-  // ✅ Cleaned & deduplicated menus
   const allMenus = {
     admin: [
       { name: "Analytics", icon: faChartPie, path: "/analytics" },
@@ -70,7 +87,6 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
       { name: "Banking", icon: faBuildingColumns, path: "/banking" },
       { name: "Tax/GST", icon: faPercent, path: "/tax-gst" },
     ],
-
     client: [
       { name: "Overview", icon: faUsers, path: "/client-dashboard" },
       { name: "Selections", icon: faBriefcase, path: "/client-selections" },
@@ -103,9 +119,6 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
     ],
     ceo: [
       { name: "Overview", icon: faUserTie, path: "/ceo-dashboard" },
-
-
-      
       {
         name: "Jobs Management",
         icon: faBriefcase,
@@ -127,22 +140,17 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
       },
       { name: "Settings", icon: faUserGear, path: "/ceo-settings" },
     ],
-
     projectmanager: [
       { name: "Dashboard", icon: faTachometerAlt, path: "/project-manager" },
       { name: "Daily Logs", icon: faBriefcase, path: "/daily-logs" },
-      // { name: "Alerts", icon: faExclamationCircle, path: "/alerts" },
       { name: "RFIs", icon: faExclamationCircle, path: "/rfis" },
       { name: "Change Orders", icon: faLock, path: "/change-orders" },
       { name: "Selection", icon: faCog, path: "/selection" },
       { name: "Schedule", icon: faCog, path: "/schedule" },
-
-      // { name: "Schedule", icon: faCog, path: "/schedule" },
     ],
     salesmanager: [
       { name: "Overview", icon: faChartPie, path: "/sales-manager-overview" },
       { name: "Lead Management", icon: faBriefcase, path: "/lead-management" },
-
       { name: "Proposals", icon: faUsers, path: "/proposals" },
       { name: "Activities", icon: faUserGear, path: "/activities" },
       { name: "Reports", icon: faChartBar, path: "/sales-reports" },
@@ -150,13 +158,27 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
     subcontractor: [
       { name: "Overview", icon: faHandshake, path: "/subcontractor-dashboard" },
       { name: "Job Info", icon: faBriefcase, path: "/jobs-management" },
-
       { name: "Schedule RFIs", icon: faUsers, path: "/schedule-rfis" },
       { name: "To Do", icon: faUserGear, path: "/to-do" },
     ],
   };
 
   const userMenus = allMenus[userRole] || allMenus.admin;
+
+  // 🏢 Handle company selection
+  const handleCompanySelect = (companyName) => {
+    setSelectedCompany(companyName);
+    setIsCompanyDropdownOpen(false);
+
+    // Optional: save to localStorage or call API
+    // localStorage.setItem("selectedCompany", companyName);
+    // You can also trigger a global context update or API call here
+
+    // Close mobile sidebar if needed
+    if (window.innerWidth <= 768 && onMobileToggle) {
+      onMobileToggle();
+    }
+  };
 
   return (
     <div
@@ -198,7 +220,6 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
                 </div>
               </li>
 
-              {/* Render submenus if open and not collapsed */}
               {!collapsed &&
                 menu.submenus &&
                 openSubmenu === menu.name &&
@@ -231,6 +252,45 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
             </React.Fragment>
           ))}
         </ul>
+
+        {/* 🏢 Company Selector - Only for owner */}
+        {userRole === "owner" && (
+          <div className="sidebar-footer">
+            {!collapsed && (
+              <div className="company-selector-wrapper">
+                <button
+                  className="company-selector-button"
+                  onClick={() => setIsCompanyDropdownOpen(!isCompanyDropdownOpen)}
+                >
+                  <FontAwesomeIcon icon={faBuilding} className="company-icon" />
+                  <span className="company-name">
+                    {selectedCompany || "Select Company"}
+                  </span>
+                  <FontAwesomeIcon
+                    icon={faChevronDown}
+                    className={`company-arrow ${
+                      isCompanyDropdownOpen ? "rotate" : ""
+                    }`}
+                  />
+                </button>
+
+                {isCompanyDropdownOpen && (
+                  <ul className="company-dropdown-menu">
+                    {companies.map((company) => (
+                      <li
+                        key={company.id}
+                        className="company-dropdown-item"
+                        onClick={() => handleCompanySelect(company.name)}
+                      >
+                        {company.name}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

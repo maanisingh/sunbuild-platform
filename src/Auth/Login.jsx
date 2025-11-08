@@ -9,47 +9,49 @@ const Login = () => {
 
   // ✅ 8 Role-based credentials (email, password, and redirect path)
   const roleCredentials = {
-  
+
     // admin: {
     //   email: "admin@gmail.com",
     //   password: "admin123",
     //   redirect: "/admin-dashboard",
     // },
-    bookkeeper: {
-      email: "bookkeeper@gmail.com",
-      password: "book123",
-      redirect: "/bookkeeper-dashboard",
-    },
-    ceo: {
-      email: "ceo@gmail.com",
-      password: "ceo123",
-      redirect: "/ceo-dashboard",
-    },
-    client: {
-      email: "client@gmail.com",
-      password: "client123",
-      redirect: "/client-dashboard",
-    },
     owner: {
       email: "owner@gmail.com",
       password: "owner123",
       redirect: "/owner-dashboard",
     },
-    projectmanager: {
-      email: "pm@gmail.com",
-      password: "pm123",
-      redirect: "/project-manager-dashboard",
+    admin: {
+      email: "admin@gmail.com",
+      password: "admin123",
+      redirect: "/ceo-dashboard",
+    },
+    bookkeeper: {
+      email: "bookkeeper@gmail.com",
+      password: "book123",
+      redirect: "/bookkeeper-dashboard",
     },
     salesmanager: {
       email: "sales@gmail.com",
       password: "sales123",
       redirect: "/sales-manager-dashboard",
     },
+    projectmanager: {
+      email: "pm@gmail.com",
+      password: "pm123",
+      redirect: "/project-manager-dashboard",
+    },
+
     subcontractor: {
       email: "subcontractor@gmail.com",
       password: "sub123",
       redirect: "/subcontractor-dashboard",
     },
+    client: {
+      email: "client@gmail.com",
+      password: "client123",
+      redirect: "/client-dashboard",
+    },
+
   };
 
   // ✅ Handle form submit

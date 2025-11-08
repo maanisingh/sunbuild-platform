@@ -1,18 +1,60 @@
 // ProjectManagement.jsx
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Button, ProgressBar } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faList, faFolderOpen } from '@fortawesome/free-solid-svg-icons';
 import AddProjectModal from './AddProjectModal'; // Import the modal component
 import AddChangeOrderModal from './AddChangeOrderModal';
 import ChangedOrderModal from './ChangedOrderModal';
+import SelectionsPage from './SelectionPage';
+
 const ProjectManagement = () => {
   // State for modal visibility
   const [showAddModal, setShowAddModal] = useState(false);
   const [showChangeOrderModal, setShowChangeOrderModal] = useState(false);
   const [showViewChangeOrdersModal, setShowViewChangeOrdersModal] = useState(false);
+  // const [showProjectOverviewModal, setShowProjectOverviewModal] = useState(false);
+  // const [selectedProject, setSelectedProject] = useState(null); // Track selected project
+
   // Dummy project data — 3 projects
   const projects = [
+    {
+      name: "Sunbuild Custom View",
+      manager: "udbhav",
+      client: "udbhav",
+      progress: 0,
+      budget: "$54,761",
+      deadline: "12/04/25",
+      status: "Active"
+    },
+    {
+      name: "Willow Creek",
+      manager: "Wind Taller",
+      client: " Wind Taller",
+      progress: 0,
+      budget: "$11,250,000",
+      deadline: "10/24/25",
+      status: "Active"
+    },
+    {
+      name: "Parklane",
+      manager: "Wind Taller",
+      client: " Wind Taller",
+      progress: 0,
+      budget: "$1,200,000",
+      deadline: "10/17/25",
+      status: "Active"
+    },
+    {
+      name: "Aspen Meadows",
+      manager: "Wind Taller",
+      client: " Wind Taller",
+      progress: 0,
+      budget: "$550,000",
+      deadline: "10/17/25",
+      status: "Active"
+    },
     {
       name: "KasasTest",
       manager: "udbhav",
@@ -30,18 +72,21 @@ const ProjectManagement = () => {
       budget: "$222",
       deadline: "10/20/25",
       status: "Test"
-    },
-    {
-      name: "Sunbuild Custom View",
-      manager: "udbhav",
-      client: "udbhav",
-      progress: 0,
-      budget: "$54,761",
-      deadline: "12/04/25",
-      status: "Active"
     }
+
   ];
 
+  const navigate = useNavigate();
+
+  const handleViewProject = (project) => {
+    // You could store in context or pass via state
+    navigate(`/project-management-owner/${encodeURIComponent(project.name)}`);
+  };
+
+  const handleOpenSelections = (project) => {
+    // Navigate to selections page for the selected project
+    navigate(`/selections/${encodeURIComponent(project.name)}`);
+  };
   // Function to open the modal
   const handleAddProject = () => {
     setShowAddModal(true);
@@ -56,6 +101,17 @@ const ProjectManagement = () => {
   const handleCloseChangeOrder = () => setShowChangeOrderModal(false);
   const handleOpenViewChangeOrders = () => setShowViewChangeOrdersModal(true);
   const handleCloseViewChangeOrders = () => setShowViewChangeOrdersModal(false);
+
+  // Function to open project overview modal
+  const handleOpenProjectOverview = (project) => {
+    setSelectedProject(project);
+    setShowProjectOverviewModal(true);
+  };
+
+  const handleCloseProjectOverview = () => {
+    setShowProjectOverviewModal(false);
+    setSelectedProject(null);
+  };
 
   return (
     <div className="mb-4">
@@ -110,7 +166,14 @@ const ProjectManagement = () => {
           {/* Project Name */}
           <div className="d-flex justify-content-between align-items-start mb-3">
             <div>
-              <h6 className="fw-bold text-primary mb-1">{project.name}</h6>
+              {/* Clicking the project name opens the modal */}
+              <h6
+                className="fw-bold text-primary mb-1 cursor-pointer"
+                style={{ fontSize: '1.2rem' }}
+                onClick={() => handleViewProject(project)}
+              >
+                {project.name}
+              </h6>
               <div className="small text-muted mb-1">
                 <strong>Project Manager:</strong> {project.manager}
               </div>
@@ -166,14 +229,14 @@ const ProjectManagement = () => {
             <Button variant="warning" size="sm" className="ms-auto">
               Add Selections
             </Button>
-            <Button variant="light" size="sm" className="d-flex align-items-center gap-1">
+            <Button variant="light" size="sm" className="d-flex align-items-center gap-1" onClick={() => handleOpenSelections(project)}>
               <FontAwesomeIcon icon={faFolderOpen} /> Selections
             </Button>
           </div>
         </div>
       ))}
 
-      {/* Add Project Modal */}
+      {/* Modals */}
       <AddProjectModal show={showAddModal} onHide={handleCloseModal} />
       <AddChangeOrderModal
         show={showChangeOrderModal}

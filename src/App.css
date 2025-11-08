@@ -3,6 +3,10 @@ html {
   overflow-x: hidden;
 }
 
+.cursor-pointer {
+  cursor: pointer;
+}
+
 .sidebar-container {
   position: fixed;
   top: 65px;
