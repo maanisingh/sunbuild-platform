@@ -750,7 +750,7 @@ const OwnerDashboard = () => {
       
       {/* 👇 --- [नया सेक्शन] ORGANIZATION MANAGEMENT हैडर --- 👇 */}
       <div
-        className="d-flex align-items-center p-3 rounded mb-2"
+        className="d-flex align-items-center p-2 rounded mb-2"
         style={{
           backgroundColor: '#FFF8E1',
           borderRadius: '16px 16px 0 0',

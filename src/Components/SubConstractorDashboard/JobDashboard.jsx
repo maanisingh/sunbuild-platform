@@ -151,7 +151,7 @@ const JobDashboard = () => {
             <Card className="mb-4" style={{ backgroundColor: '#FFF8E1', border: 'none' }}>
                 <Card.Body className="d-flex align-items-center justify-content-between">
                     <div className="d-flex align-items-center">
-                        <div className=" text-white rounded-3 p-2 me-3" style={{ backgroundColor: '#ea580c' }}>
+                        <div className=" text-white rounded-3 p-1 me-2" style={{ backgroundColor: '#ea580c' }}>
                             <FaUserTie />
                         </div>
                         <span className="fw-bold">Subcontractor</span>
