@@ -15,6 +15,19 @@ const CeoDashboard = () => {
   
   const [loginData, setLoginData] = useState({ email: '', password: '' });
   
+  // Focus states for form inputs
+  const [emailFocused, setEmailFocused] = useState(false);
+  const [passwordFocused, setPasswordFocused] = useState(false);
+  const [titleFocused, setTitleFocused] = useState(false);
+  const [timeFocused, setTimeFocused] = useState(false);
+  const [descriptionFocused, setDescriptionFocused] = useState(false);
+  const [assigneeFocused, setAssigneeFocused] = useState(false);
+  const [priorityFocused, setPriorityFocused] = useState(false);
+  
+  // Hover states for buttons
+  const [loginHovered, setLoginHovered] = useState(false);
+  const [addTaskHovered, setAddTaskHovered] = useState(false);
+  
   // ADDED: todos state (initialized from your todoList)
   const initialTodoList = [
     { 
@@ -747,7 +760,7 @@ const CeoDashboard = () => {
       textDecoration: 'none',
       display: 'inline-block'
     },
-    // Modal styles
+    // Modal styles - FIXED Z-INDEX AND POSITIONING
     modalOverlay: {
       position: 'fixed',
       top: 0,
@@ -758,7 +771,8 @@ const CeoDashboard = () => {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      zIndex: 1000
+      zIndex: 9999, // Increased z-index to ensure it's on top
+      overflow: 'auto' // Added to handle content overflow
     },
     modalContent: {
       backgroundColor: 'white',
@@ -766,7 +780,9 @@ const CeoDashboard = () => {
       width: '450px',
       maxWidth: '90%',
       boxShadow: '0 10px 25px rgba(0, 0, 0, 0.1)',
-      overflow: 'hidden'
+      overflow: 'hidden',
+      position: 'relative', // Added to ensure proper positioning
+      margin: '20px 0' // Added margin for better visibility on small screens
     },
     modalHeader: {
       padding: '24px',
@@ -775,7 +791,9 @@ const CeoDashboard = () => {
       color: 'white',
       display: 'flex',
       justifyContent: 'space-between',
-      alignItems: 'center'
+      alignItems: 'center',
+      position: 'relative', // Added for proper positioning
+      zIndex: 10 // Added to ensure close button is clickable
     },
     modalTitle: {
       fontSize: '20px',
@@ -820,6 +838,14 @@ const CeoDashboard = () => {
       borderColor: '#8B5CF6',
       outline: 'none',
       boxShadow: '0 0 0 3px rgba(139, 92, 246, 0.1)'
+    },
+    displayField: {
+      padding: '12px',
+      border: '1px solid #E2E8F0',
+      borderRadius: '8px',
+      fontSize: '14px',
+      backgroundColor: '#F7F9FC',
+      color: '#1A202C'
     },
     loginButton: {
       backgroundColor: '#8B5CF6',
@@ -911,7 +937,8 @@ const CeoDashboard = () => {
       padding: '0',
       display: 'flex',
       alignItems: 'center',
-      justifyContent: 'center'
+      justifyContent: 'center',
+      zIndex: 10 // Added to ensure it's clickable
     },
     pageHeader: {
       backgroundColor: '#8B5CF6',
@@ -1058,7 +1085,7 @@ const CeoDashboard = () => {
                 View All
               </button>
               <button 
-                style={{...styles.button, ...styles.primaryButton}}
+                style={{...styles.button, ...styles.Button}}
                 onClick={() => setShowAddTodoModal(true)}
               >
                 Add New
@@ -1398,10 +1425,12 @@ const CeoDashboard = () => {
                   <label style={styles.formLabel}>Email Address</label>
                   <input
                     type="email"
-                    style={styles.formInput}
+                    style={emailFocused ? {...styles.formInput, ...styles.formInputFocus} : styles.formInput}
                     placeholder="Enter your email"
                     value={loginData.email}
                     onChange={(e) => setLoginData({...loginData, email: e.target.value})}
+                    onFocus={() => setEmailFocused(true)}
+                    onBlur={() => setEmailFocused(false)}
                     required
                   />
                 </div>
@@ -1409,10 +1438,12 @@ const CeoDashboard = () => {
                   <label style={styles.formLabel}>Password</label>
                   <input
                     type="password"
-                    style={styles.formInput}
+                    style={passwordFocused ? {...styles.formInput, ...styles.formInputFocus} : styles.formInput}
                     placeholder="Enter your password"
                     value={loginData.password}
                     onChange={(e) => setLoginData({...loginData, password: e.target.value})}
+                    onFocus={() => setPasswordFocused(true)}
+                    onBlur={() => setPasswordFocused(false)}
                     required
                   />
                 </div>
@@ -1423,7 +1454,12 @@ const CeoDashboard = () => {
                   </label>
                   <a href="#" style={styles.forgotPassword}>Forgot password?</a>
                 </div>
-                <button type="submit" style={styles.loginButton}>
+                <button 
+                  type="submit" 
+                  style={loginHovered ? {...styles.loginButton, ...styles.loginButtonHover} : styles.loginButton}
+                  onMouseEnter={() => setLoginHovered(true)}
+                  onMouseLeave={() => setLoginHovered(false)}
+                >
                   Sign In
                 </button>
               </form>
@@ -1475,10 +1511,12 @@ const CeoDashboard = () => {
                   <label style={styles.formLabel}>Task Title</label>
                   <input
                     type="text"
-                    style={styles.formInput}
+                    style={titleFocused ? {...styles.formInput, ...styles.formInputFocus} : styles.formInput}
                     placeholder="Enter task title"
                     value={newTodo.title}
                     onChange={(e) => setNewTodo({...newTodo, title: e.target.value})}
+                    onFocus={() => setTitleFocused(true)}
+                    onBlur={() => setTitleFocused(false)}
                     required
                   />
                 </div>
@@ -1486,44 +1524,57 @@ const CeoDashboard = () => {
                   <label style={styles.formLabel}>Time</label>
                   <input
                     type="text"
-                    style={styles.formInput}
+                    style={timeFocused ? {...styles.formInput, ...styles.formInputFocus} : styles.formInput}
                     placeholder="e.g., 10:00 AM"
                     value={newTodo.time}
                     onChange={(e) => setNewTodo({...newTodo, time: e.target.value})}
+                    onFocus={() => setTimeFocused(true)}
+                    onBlur={() => setTimeFocused(false)}
                   />
                 </div>
                 <div style={styles.formGroup}>
                   <label style={styles.formLabel}>Description</label>
                   <textarea
-                    style={{...styles.formInput, minHeight: '100px'}}
+                    style={descriptionFocused ? {...styles.formInput, ...styles.formInputFocus, minHeight: '100px', resize: 'vertical'} : {...styles.formInput, minHeight: '100px', resize: 'vertical'}}
                     placeholder="Enter task description"
                     value={newTodo.description}
                     onChange={(e) => setNewTodo({...newTodo, description: e.target.value})}
+                    onFocus={() => setDescriptionFocused(true)}
+                    onBlur={() => setDescriptionFocused(false)}
                   />
                 </div>
                 <div style={styles.formGroup}>
                   <label style={styles.formLabel}>Assignee</label>
                   <input
                     type="text"
-                    style={styles.formInput}
+                    style={assigneeFocused ? {...styles.formInput, ...styles.formInputFocus} : styles.formInput}
                     placeholder="Enter assignee name"
                     value={newTodo.assignee}
                     onChange={(e) => setNewTodo({...newTodo, assignee: e.target.value})}
+                    onFocus={() => setAssigneeFocused(true)}
+                    onBlur={() => setAssigneeFocused(false)}
                   />
                 </div>
                 <div style={styles.formGroup}>
                   <label style={styles.formLabel}>Priority</label>
                   <select
-                    style={styles.formInput}
+                    style={priorityFocused ? {...styles.formInput, ...styles.formInputFocus} : styles.formInput}
                     value={newTodo.priority}
                     onChange={(e) => setNewTodo({...newTodo, priority: e.target.value})}
+                    onFocus={() => setPriorityFocused(true)}
+                    onBlur={() => setPriorityFocused(false)}
                   >
                     <option value="LOW">Low</option>
                     <option value="MEDIUM">Medium</option>
                     <option value="HIGH">High</option>
                   </select>
                 </div>
-                <button type="submit" style={styles.loginButton}>
+                <button 
+                  type="submit" 
+                  style={addTaskHovered ? {...styles.loginButton, ...styles.loginButtonHover} : styles.loginButton}
+                  onMouseEnter={() => setAddTaskHovered(true)}
+                  onMouseLeave={() => setAddTaskHovered(false)}
+                >
                   Add Task
                 </button>
               </form>
@@ -1608,10 +1659,10 @@ const CeoDashboard = () => {
       {showTodayTodosModal && (
         <div style={styles.modalOverlay}>
           <div style={{...styles.modalContent, width: '800px'}}>
-            <div style={styles.pageHeader}>
+            <div style={styles.modalHeader}>
               <div>
-                <h2 style={styles.pageTitle}>Today's Tasks</h2>
-                <div style={styles.pageSubtitle}>December 1, 2024 • Sunday</div>
+                <h2 style={{...styles.modalTitle, margin: 0}}>Today's Tasks</h2>
+                <div style={{fontSize: '14px', opacity: 0.9, marginTop: '4px'}}>December 1, 2024 • Sunday</div>
               </div>
               <button 
                 style={styles.closeButtonIcon}
@@ -1696,10 +1747,10 @@ const CeoDashboard = () => {
       {showWeekTodosModal && (
         <div style={styles.modalOverlay}>
           <div style={{...styles.modalContent, width: '800px'}}>
-            <div style={styles.pageHeader}>
+            <div style={styles.modalHeader}>
               <div>
-                <h2 style={styles.pageTitle}>This Week's Tasks</h2>
-                <div style={styles.pageSubtitle}>December 1 - December 7, 2024</div>
+                <h2 style={{...styles.modalTitle, margin: 0}}>This Week's Tasks</h2>
+                <div style={{fontSize: '14px', opacity: 0.9, marginTop: '4px'}}>December 1 - December 7, 2024</div>
               </div>
               <button 
                 style={styles.closeButtonIcon}
@@ -1817,27 +1868,27 @@ const CeoDashboard = () => {
               <div style={{display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px'}}>
                 <div style={styles.formGroup}>
                   <label style={styles.formLabel}>Sales Deposit</label>
-                  <div style={{...styles.formInput, backgroundColor: 'white'}}>$125,000</div>
+                  <div style={styles.displayField}>$125,000</div>
                 </div>
                 <div style={styles.formGroup}>
                   <label style={styles.formLabel}>Client Name</label>
-                  <div style={{...styles.formInput, backgroundColor: 'white'}}>John Smith</div>
+                  <div style={styles.displayField}>John Smith</div>
                 </div>
                 <div style={styles.formGroup}>
                   <label style={styles.formLabel}>Procurement</label>
-                  <div style={{...styles.formInput, backgroundColor: 'white'}}>In Progress</div>
+                  <div style={styles.displayField}>In Progress</div>
                 </div>
                 <div style={styles.formGroup}>
                   <label style={styles.formLabel}>Project Status</label>
-                  <div style={{...styles.formInput, backgroundColor: 'white'}}>Active</div>
+                  <div style={styles.displayField}>Active</div>
                 </div>
                 <div style={styles.formGroup}>
                   <label style={styles.formLabel}>Contract Value</label>
-                  <div style={{...styles.formInput, backgroundColor: 'white'}}>$450,000</div>
+                  <div style={styles.displayField}>$450,000</div>
                 </div>
                 <div style={styles.formGroup}>
                   <label style={styles.formLabel}>Start Date</label>
-                  <div style={{...styles.formInput, backgroundColor: 'white'}}>March 15, 2025</div>
+                  <div style={styles.displayField}>March 15, 2025</div>
                 </div>
               </div>
             </div>
@@ -1935,7 +1986,7 @@ const CeoDashboard = () => {
               <div style={styles.formGroup}>
                 <label style={styles.formLabel}>Priority</label>
                 <div style={{
-                  ...styles.formInput,
+                  ...styles.displayField,
                   backgroundColor: selectedInsight.priority === 'HIGH' ? '#FEE2E2' : selectedInsight.priority === 'MEDIUM' ? '#FEF3C7' : '#DBEAFE',
                   color: selectedInsight.priority === 'HIGH' ? '#DC2626' : selectedInsight.priority === 'MEDIUM' ? '#D97706' : '#2563EB',
                   fontWeight: '600'
@@ -1945,13 +1996,13 @@ const CeoDashboard = () => {
               </div>
               <div style={styles.formGroup}>
                 <label style={styles.formLabel}>Description</label>
-                <div style={{...styles.formInput, backgroundColor: 'white', minHeight: '80px'}}>
+                <div style={{...styles.displayField, minHeight: '80px'}}>
                   {selectedInsight.description}
                 </div>
               </div>
               <div style={styles.formGroup}>
                 <label style={styles.formLabel}>Recommended Action</label>
-                <div style={{...styles.formInput, backgroundColor: 'white', minHeight: '80px'}}>
+                <div style={{...styles.displayField, minHeight: '80px'}}>
                   {selectedInsight.priority === 'HIGH' ? 
                     'Schedule an immediate review with the project team to assess the weather impact and develop contingency plans.' : 
                     selectedInsight.priority === 'MEDIUM' ? 
@@ -1962,7 +2013,7 @@ const CeoDashboard = () => {
               </div>
               <div style={styles.formGroup}>
                 <label style={styles.formLabel}>Timeline</label>
-                <div style={{...styles.formInput, backgroundColor: 'white'}}>
+                <div style={styles.displayField}>
                   {selectedInsight.priority === 'HIGH' ? 'Immediate' : selectedInsight.priority === 'MEDIUM' ? 'Within 3 days' : 'Within 1 week'}
                 </div>
               </div>
