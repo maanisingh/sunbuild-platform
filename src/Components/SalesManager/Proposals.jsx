@@ -186,7 +186,7 @@ const Proposals = () => {
 
       {/* Header */}
       <div style={{
-        backgroundColor: '#ffff',
+        backgroundColor: '#FFF8E1',
         padding: '10px 15px',
         borderRadius: '8px',
         marginBottom: '20px',
