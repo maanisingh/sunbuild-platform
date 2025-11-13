@@ -271,6 +271,9 @@ const ListOwer = () => {
         }
 
         /* Quick Actions */
+        .org-actions-section {
+          margin-top: 25px;
+        }
         .org-actions-section h3 {
           font-size: 1.1rem;
           margin-bottom: 10px;
@@ -291,37 +294,37 @@ const ListOwer = () => {
           align-items: center;
           gap: 10px;
         }
-       .org-plus-btn {
-    background: #589be2;
-    color: #fff;
-    border: none;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    cursor: pointer;
-    font-size: 18px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  }
+        .org-plus-btn {
+          background: #589be2;
+          color: #fff;
+          border: none;
+          width: 32px;
+          height: 32px;
+          border-radius: 50%;
+          cursor: pointer;
+          font-size: 18px;
+          font-weight: 600;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: all 0.3s ease;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
 
-  .org-plus-btn:hover {
-    background: #4a8ad0;
-    transform: scale(1.05);
-    box-shadow: 0 3px 6px rgba(0,0,0,0.15);
-  }
+        .org-plus-btn:hover {
+          background: #4a8ad0;
+          transform: scale(1.05);
+          box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+        }
 
-  .org-plus-btn:active {
-    transform: scale(0.95);
-  }
+        .org-plus-btn:active {
+          transform: scale(0.95);
+        }
 
-  .org-plus-btn:focus {
-    outline: 2px solid #a3d0ff;
-    outline-offset: 2px;
-  }
+        .org-plus-btn:focus {
+          outline: 2px solid #a3d0ff;
+          outline-offset: 2px;
+        }
 
         /* Insights */
         .org-insights-header {
@@ -352,10 +355,33 @@ const ListOwer = () => {
         }
         .org-insight-level {
           font-size: 0.75rem;
-          background: #f1f1f1;
           padding: 3px 6px;
           border-radius: 4px;
           font-weight: 600;
+        }
+        .org-insight-level.high {
+          background: #ffebee;
+          color: #c62828;
+        }
+        .org-insight-level.medium {
+          background: #fff8e1;
+          color: #ff8f00;
+        }
+        .org-insight-level.new {
+          background: #e8f5e9;
+          color: #2e7d32;
+        }
+        .org-insight-content {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+        .org-insight-title {
+          font-weight: 600;
+        }
+        .org-insight-description {
+          font-size: 0.85rem;
+          color: #666;
         }
         .org-insight-action {
           color: #007bff;
@@ -470,8 +496,8 @@ const ListOwer = () => {
           </div>
         ))}
 
-        {/* Quick Actions
-       <div className="org-actions-section">
+        {/* Quick Actions */}
+        <div className="org-actions-section">
           <h3>Quick Actions</h3>
           {["Add Users", "Bulk Edit", "Import Users", "Export Report"].map(
             (item, i) => (
@@ -488,10 +514,10 @@ const ListOwer = () => {
               </div>
             )
           )}
-        </div> */}
+        </div>
 
         {/* Insights */}
-        {/* <div className="org-insights-header">
+        <div className="org-insights-header">
           <h3>AI Insights & Recommendations</h3>
           <a href="#" className="org-insight-action">
             View All
@@ -501,28 +527,37 @@ const ListOwer = () => {
           <div className="org-insight-card">
             <div className="org-insight-left">
               <span>⚠</span>
-              <strong>Quality Risk</strong>
-              <span className="org-insight-level">HIGH</span>
+              <div className="org-insight-content">
+                <div className="org-insight-title">Quality Risk</div>
+                <div className="org-insight-description">High risk of quality issues in ongoing projects</div>
+              </div>
+              <span className="org-insight-level high">HIGH</span>
             </div>
             <span className="org-insight-action">View</span>
           </div>
           <div className="org-insight-card">
             <div className="org-insight-left">
               <span>💰</span>
-              <strong>Deposits</strong>
-              <span className="org-insight-level">MEDIUM</span>
+              <div className="org-insight-content">
+                <div className="org-insight-title">Deposits</div>
+                <div className="org-insight-description">$245k in client deposits expected</div>
+              </div>
+              <span className="org-insight-level medium">MEDIUM</span>
             </div>
             <span className="org-insight-action">Process</span>
           </div>
           <div className="org-insight-card">
             <div className="org-insight-left">
               <span>📄</span>
-              <strong>Documents</strong>
-              <span className="org-insight-level">NEW</span>
+              <div className="org-insight-content">
+                <div className="org-insight-title">Documents</div>
+                <div className="org-insight-description">3 permit applications require attention</div>
+              </div>
+              <span className="org-insight-level new">NEW</span>
             </div>
             <span className="org-insight-action">Review</span>
           </div>
-        </div> */}
+        </div>
       </div>
 
       {/* Add User Modal */}

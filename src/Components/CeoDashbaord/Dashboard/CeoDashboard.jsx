@@ -264,7 +264,6 @@ const CeoDashboard = () => {
       justifyContent: 'space-between',
       alignItems: 'center',
       marginBottom: '24px',
-      backgroundColor: 'white',
       padding: '16px 24px',
       borderRadius: '12px',
       backgroundColor:" #FFF8E6",
