@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 // सुनिश्चित करें कि आपने अपने प्रोजेक्ट में Bootstrap और Bootstrap Icons को जोड़ा है।
 // import 'bootstrap/dist/css/bootstrap.min.css'; 
 import { Modal, Form, Button } from 'react-bootstrap';
+import { MdOutlineArrowForward } from 'react-icons/md';
 
 const RequestForInformationBootstrap = () => {
     // State for modals
@@ -226,27 +227,66 @@ const RequestForInformationBootstrap = () => {
 
     return (
         <div className="container-fluid py-4">
-            {/* --- 1. Header (Project Management Dropdown) --- */}
-            {/* Dropdown is usually a functional element, so adding a console log for demonstration */}
-            <div 
-                className="d-inline-flex align-items-center p-2 mb-4 rounded cursor-pointer" 
-                style={{ backgroundColor: '#fff9e6', border: '1px solid #ffe8b3', cursor: 'pointer' }}
+            {/* --- 1. Header (from Selection component) --- */}
+            <div style={{
+                backgroundColor: '#FFF8E1',
+                padding: '10px 15px',
+                borderRadius: '6px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '20px'
+            }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div style={{
+                        backgroundColor: '#9C27B0',
+                        width: '24px',
+                        height: '24px',
+                        borderRadius: '4px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'white',
+                        fontSize: '14px'
+                    }}>
+                        P
+                    </div>
+                    <span style={{ fontWeight: '500', fontSize: '14px' }}>Project Management</span>
+                </div>
+                <div style={{
+                    backgroundColor: '#F5F5F5',
+                    width: '24px',
+                    height: '24px',
+                    borderRadius: '4px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer'
+                }}
                 onClick={() => setShowProjectDropdown(!showProjectDropdown)}
-            >
-                <i className="bi bi-house-door-fill me-2"></i> 
-                <span className="fw-bold me-3">Project Management</span>
-                <i className="bi bi-chevron-down"></i> 
+                >
+                    <MdOutlineArrowForward style={{ fontSize: '16px', color: '#757575' }} />
+                </div>
             </div>
 
-            {/* Project Dropdown Menu */}
+            {/* Project Menu Dropdown */}
             {showProjectDropdown && (
-                <div className="card mb-4" style={{ backgroundColor: '#fff9e6', border: '1px solid #ffe8b3' }}>
-                    <div className="card-body p-2">
-                        <a href="#" className="d-block py-2 px-3 text-decoration-none text-dark">Dashboard</a>
-                        <a href="#" className="d-block py-2 px-3 text-decoration-none text-dark">Projects</a>
-                        <a href="#" className="d-block py-2 px-3 text-decoration-none text-dark">Tasks</a>
-                        <a href="#" className="d-block py-2 px-3 text-decoration-none text-dark">Reports</a>
-                    </div>
+                <div style={{
+                    position: 'absolute',
+                    right: '20px',
+                    top: '70px',
+                    backgroundColor: 'white',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                    borderRadius: '6px',
+                    padding: '10px',
+                    zIndex: 1000,
+                    width: '200px'
+                }}>
+                    <div style={{ padding: '8px 12px', cursor: 'pointer', borderBottom: '1px solid #f0f0f0' }}>Dashboard</div>
+                    <div style={{ padding: '8px 12px', cursor: 'pointer', borderBottom: '1px solid #f0f0f0' }}>Projects</div>
+                    <div style={{ padding: '8px 12px', cursor: 'pointer', borderBottom: '1px solid #f0f0f0' }}>Tasks</div>
+                    <div style={{ padding: '8px 12px', cursor: 'pointer', borderBottom: '1px solid #f0f0f0' }}>Reports</div>
+                    <div style={{ padding: '8px 12px', cursor: 'pointer' }}>Settings</div>
                 </div>
             )}
 

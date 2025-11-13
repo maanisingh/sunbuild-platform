@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { FiDownload, FiPlus, FiFileText, FiMoreHorizontal, FiX, FiEdit, FiTrash2, FiShare } from "react-icons/fi";
+import { FaCalculator, FaArrowDown } from "react-icons/fa";
 import { Modal, Button, Form, Card, Alert, Badge } from "react-bootstrap";
 
 const payments = [
@@ -22,7 +23,7 @@ const payments = [
     amount: "$28,500",
     method: "ACH",
     ref: "ACH-455789",
-    details: "Payment for custom kitchen cabinets installation in the Brown Estate project.",
+    details: "Payment for custom kitchen cabinets installation in Brown Estate project.",
     status: "Completed"
   },
   {
@@ -71,6 +72,7 @@ export default function BookKeeperPayments() {
   const [selectedInsight, setSelectedInsight] = useState(null);
   const [showNotification, setShowNotification] = useState(false);
   const [notificationMessage, setNotificationMessage] = useState("");
+  const [dateRange, setDateRange] = useState("Today"); // Added for date range selector
 
   const handleViewPayment = (payment) => {
     setSelectedPayment(payment);
@@ -123,6 +125,14 @@ export default function BookKeeperPayments() {
     setShowInsightModal(true);
   };
 
+  // Added handler for date range change
+  const handleDateRangeChange = (e) => {
+    setDateRange(e.target.value);
+    setNotificationMessage(`Date range changed to: ${e.target.value}`);
+    setShowNotification(true);
+    setTimeout(() => setShowNotification(false), 3000);
+  };
+
   return (
     <div className="container-fluid bg-light min-vh-100 p-4">
       {/* Notification */}
@@ -132,9 +142,33 @@ export default function BookKeeperPayments() {
         </Alert>
       )}
 
-      {/* Header */}
-      <div className="bg-warning bg-opacity-10 d-inline-block p-2 rounded mb-4">
-        <Badge bg="warning" text="dark" className="fw-semibold">Bookkeeper Dashboard</Badge>
+      {/* Header - Updated to match previous components */}
+      <div className="d-flex justify-content-between align-items-center py-3 px-3 px-md-4 mb-3"
+           style={{
+             backgroundColor: '#FFF8E1',
+             border: '1px solid #FFE082',
+             borderRadius: '8px'
+           }}>
+        <div className="d-flex align-items-center gap-2">
+          <FaCalculator style={{ color: '#FF6F00' }} />
+          <span className="fw-bold" style={{ color: '#333' }}>Bookkeeper Dashboard</span>
+        </div>
+        <div className="d-flex align-items-center gap-3">
+          <select 
+            className="form-select form-select-sm" 
+            value={dateRange}
+            onChange={handleDateRangeChange}
+            style={{
+              maxWidth: '150px',
+              fontSize: '14px'
+            }}>
+            <option>Today</option>
+            <option>This Week</option>
+            <option>This Month</option>
+            <option>This Year</option>
+          </select>
+          <FaArrowDown style={{ color: '#757575', cursor: 'pointer' }} />
+        </div>
       </div>
 
       {/* Summary Cards */}

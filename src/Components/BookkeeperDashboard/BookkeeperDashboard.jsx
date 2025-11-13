@@ -1,6 +1,16 @@
 import React, { useState } from 'react';
 import { Modal, Button, Form, Table, Alert, Card, Row, Col, Badge } from 'react-bootstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { 
+  FaCalculator, 
+  FaArrowDown, 
+  FaDollarSign, 
+  FaExclamationTriangle, 
+  FaFileAlt, 
+  FaMoneyBillWave, 
+  FaChartLine, 
+  FaArrowUp 
+} from 'react-icons/fa';
 
 const BookkeeperDashboard = () => {
   // State for modals
@@ -542,32 +552,47 @@ const BookkeeperDashboard = () => {
 
   return (
     <div className="bg-light min-vh-100 p-4">
-      {/* Header */}
-      <div className="mb-5">
-        <h1 className="fw-bold mb-4">Bookkeeper Dashboard</h1>
-        <Row>
-          {[
-              { label: 'Outstanding AR', value: '$72,250', icon: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e293b" strokeWidth="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 0 1 0 7H9"/></svg> },
-              { label: 'Overdue Invoices', value: '8', icon: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> },
-              { label: 'Pending Bills', value: '15', icon: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e293b" strokeWidth="2"><rect x="2" y="5" width="20" height="14" rx="2" ry="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> },
-              { label: 'Cash on Hand', value: '$158,750', icon: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e293b" strokeWidth="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 0 1 0 7H9"/></svg> },
-              { label: 'Monthly Revenue', value: '$420,000', icon: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e293b" strokeWidth="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 0 7h5a3.5 3.5 0 0 0 1 0 7H9"/></svg> },
-              { label: 'Monthly Expenses', value: '$185,000', icon: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e293b" strokeWidth="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 0 7h5a3.5 3.5 0 0 0 1 0 7H9"/></svg> },
-          ].map((m, i) => (
-            <Col md={4} key={i} className="mb-4">
-              <Card className="h-100 text-center">
-                <Card.Body>
-                  <div className="mb-3">
-                    {m.icon()}
-                  </div>
-                  <div className="text-uppercase text-secondary small fw-semibold">{m.label}</div>
-                  <div className="fs-4 fw-bold">{m.value}</div>
-                </Card.Body>
-              </Card>
-            </Col>
-          ))}
-        </Row>
+      {/* New Header Section */}
+      <div className="d-flex justify-content-between align-items-center py-3 px-3 px-md-4 mb-3"
+           style={{
+             backgroundColor: '#FFF8E1',
+             border: '1px solid #FFE082',
+             borderRadius: '8px'
+           }}>
+        <div className="d-flex align-items-center gap-2">
+          <FaCalculator style={{ color: '#FF6F00' }} />
+          <span className="fw-bold" style={{ color: '#333' }}>Bookkeeper Dashboard</span>
+        </div>
+        <FaArrowDown style={{ color: '#757575', cursor: 'pointer' }} />
       </div>
+
+      {/* KPI Cards */}
+      <Row className="g-3 g-md-4 mb-4">
+        {[
+          { icon: <FaDollarSign size={24} color="#4CAF50" />, title: "Outstanding AR", value: "$72,250", bg: "#F1F8E9" },
+          { icon: <FaExclamationTriangle size={24} color="#FF5722" />, title: "Overdue Invoices", value: "8", bg: "#FFEBEE" },
+          { icon: <FaFileAlt size={24} color="#2196F3" />, title: "Pending Bills", value: "15", bg: "#E3F2FD" },
+          { icon: <FaMoneyBillWave size={24} color="#795548" />, title: "Cash on Hand", value: "$158,750", bg: "#FBE9E7" },
+          { icon: <FaChartLine size={24} color="#E91E63" />, title: "Monthly Revenue", value: "$420,000", bg: "#FCE4EC", trend: <FaArrowUp size={12} color="#4CAF50" style={{ marginLeft: '4px' }} /> },
+          { icon: <FaCalculator size={24} color="#607D8B" />, title: "Monthly Expenses", value: "$185,000", bg: "#ECEFF1", trend: <FaArrowDown size={12} color="#F44336" style={{ marginLeft: '4px' }} /> }
+        ].map((item, index) => (
+          <Col key={index} xs={6} md={4} lg={2}>
+            <Card className="h-100 border-0"
+                  style={{
+                    backgroundColor: item.bg,
+                    borderRadius: '12px',
+                    padding: '16px'
+                  }}>
+              <div className="mb-2">
+                {item.icon}
+              </div>
+              <div className="text-muted small mb-1">{item.title}</div>
+              <div className="fw-bold" style={{ fontSize: '1.1rem' }}>{item.value}</div>
+              {item.trend && <div className="text-end">{item.trend}</div>}
+            </Card>
+          </Col>
+        ))}
+      </Row>
 
       {/* Main Content */}
       <Row>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Container, Row, Col, Card, Button, Badge, Alert, Modal, Table } from 'react-bootstrap';
-import { FaDollarSign, FaExclamationTriangle, FaFileInvoiceDollar, FaMoneyBillWave, FaChartLine, FaWallet, FaSync, FaEye, FaInfoCircle, FaTimes, FaCheck, FaFileAlt } from 'react-icons/fa';
+import { FaDollarSign, FaExclamationTriangle, FaFileInvoiceDollar, FaMoneyBillWave, FaChartLine, FaWallet, FaSync, FaEye, FaInfoCircle, FaTimes, FaCheck, FaFileAlt, FaCalculator, FaArrowDown } from 'react-icons/fa';
 
 const Banking = () => {
   const [showNotification, setShowNotification] = useState(false);
@@ -159,17 +159,18 @@ const Banking = () => {
         </Alert>
       )}
 
-      {/* Header */}
-      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-center p-3 mb-4 rounded"
+      {/* Header - Updated to match BookkeeperDashboard */}
+      <div className="d-flex justify-content-between align-items-center py-3 px-3 px-md-4 mb-3"
            style={{
              backgroundColor: '#FFF8E1',
-             border: '1px solid #FFE082'
+             border: '1px solid #FFE082',
+             borderRadius: '8px'
            }}>
-        <div className="d-flex align-items-center mb-3 mb-sm-0">
-          <span style={{ color: '#FF6F00', fontSize: '1.5rem' }}>💰</span>
-          <span className="ms-2 fw-bold" style={{ color: '#333' }}>Bookkeeper Dashboard</span>
+        <div className="d-flex align-items-center gap-2">
+          <FaCalculator style={{ color: '#FF6F00' }} />
+          <span className="fw-bold" style={{ color: '#333' }}>Bookkeeper Dashboard</span>
         </div>
-        <div>
+        <div className="d-flex align-items-center gap-3">
           <select 
             className="form-select form-select-sm" 
             value={dateRange}
@@ -183,6 +184,7 @@ const Banking = () => {
             <option>This Month</option>
             <option>This Year</option>
           </select>
+          <FaArrowDown style={{ color: '#757575', cursor: 'pointer' }} />
         </div>
       </div>
 

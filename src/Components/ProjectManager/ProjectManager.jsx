@@ -768,7 +768,7 @@ const ProjectManager = () => {
       {/* 1. Header Bar */}
       <div className="header-bar">
         <div className="project-selector">
-          <span role="img" aria-label="project icon">📄</span> Project Management
+          <span role="img" aria-label="project icon"></span> Project Management
           <span className="dropdown-arrow">▼</span>
         </div>
       </div>
