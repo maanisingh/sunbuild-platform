@@ -103,6 +103,33 @@ const JobManagement = () => {
 
   const organizations = ["Sunview Homes", "Nova Estates", "Urban Developments", "Coastal Builders"];
 
+  const jobActions = [
+    {
+      title: "New Project",
+      icon: <BsPlus size={24} />,
+      description: "Create a new project from scratch",
+      onClick: () => setShowNewJobModal(true)
+    },
+    {
+      title: "Schedule View",
+      icon: <BsCalendar size={24} />,
+      description: "Manage your job schedules here",
+      onClick: () => alert("Schedule View clicked")
+    },
+    {
+      title: "Reports",
+      icon: <BsFileText size={24} />,
+      description: "View and export job performance reports",
+      onClick: () => alert("Reports clicked")
+    },
+    {
+      title: "Budget Overview",
+      icon: <BsGraphUp size={24} />,
+      description: "Track project budgets and financials",
+      onClick: () => alert("Budget Overview clicked")
+    }
+  ];
+
   const handleCreateNewJob = () => {
     if (!newJob.title || !newJob.manager || !newJob.client || !newJob.budgetTotal || !newJob.deadline) {
       alert("Please fill in all fields");
@@ -324,28 +351,35 @@ const JobManagement = () => {
         </Card>
       ))}
 
-      {/* JOB ACTIONS */}
-      <Accordion defaultActiveKey="0" className="mb-4">
-        <Accordion.Item eventKey="0">
-          <Accordion.Header><BsPlus className="me-2" /> New Project</Accordion.Header>
-          <Accordion.Body>Create a new project from scratch.</Accordion.Body>
-        </Accordion.Item>
-
-        <Accordion.Item eventKey="1">
-          <Accordion.Header><BsCalendar className="me-2" /> Schedule View</Accordion.Header>
-          <Accordion.Body>Manage your job schedules here.</Accordion.Body>
-        </Accordion.Item>
-
-        <Accordion.Item eventKey="2">
-          <Accordion.Header><BsFileText className="me-2" /> Reports</Accordion.Header>
-          <Accordion.Body>View and export job performance reports.</Accordion.Body>
-        </Accordion.Item>
-
-        <Accordion.Item eventKey="3">
-          <Accordion.Header><BsGraphUp className="me-2" /> Budget Overview</Accordion.Header>
-          <Accordion.Body>Track project budgets and financials.</Accordion.Body>
-        </Accordion.Item>
-      </Accordion>
+      {/* JOB ACTIONS - MODIFIED TO MATCH IMAGE */}
+      <h6 className="mb-3 fw-semibold">Job Actions</h6>
+      <Row className="g-3 mb-4">
+        {jobActions.map((action, index) => (
+          <Col key={index} xs={12} sm={6} md={3}>
+            <Card 
+              className="p-4 h-100 shadow-sm border-0 rounded-3 d-flex flex-column align-items-center text-center cursor-pointer"
+              onClick={action.onClick}
+              style={{ 
+                backgroundColor: "#ffffff",
+                transition: "all 0.2s ease-in-out",
+                cursor: "pointer"
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = "translateY(-5px)";
+                e.currentTarget.style.boxShadow = "0 10px 20px rgba(0,0,0,0.1)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = "translateY(0)";
+                e.currentTarget.style.boxShadow = "0 4px 6px rgba(0,0,0,0.1)";
+              }}
+            >
+              <div className="mb-3 text-primary">{action.icon}</div>
+              <h6 className="fw-semibold mb-2">{action.title}</h6>
+              <p className="text-muted small mb-0">{action.description}</p>
+            </Card>
+          </Col>
+        ))}
+      </Row>
 
       {/* AI INSIGHTS */}
       <div className="d-flex justify-content-between align-items-center mb-3">
