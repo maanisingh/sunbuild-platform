@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Container, Row, Col, Card, Button, Badge, Modal, Form, Alert } from 'react-bootstrap';
-import { FaDollarSign, FaExclamationTriangle, FaFileAlt, FaMoneyBillWave, FaChartLine, FaWallet, FaCalendar, FaTimes } from 'react-icons/fa';
+import { FaDollarSign, FaExclamationTriangle, FaFileAlt, FaMoneyBillWave, FaChartLine, FaWallet, FaCalendar, FaTimes, FaCalculator, FaArrowDown } from 'react-icons/fa';
 import { AiOutlineWarning, AiOutlineCheckCircle, AiOutlineFileText } from 'react-icons/ai';
 
 const TaxGst = () => {
@@ -11,6 +11,7 @@ const TaxGst = () => {
   const [showInsightModal, setShowInsightModal] = useState(false);
   const [showAllInsightsModal, setShowAllInsightsModal] = useState(false);
   const [selectedInsight, setSelectedInsight] = useState(null);
+  const [dateRange, setDateRange] = useState("Today"); // Added for date range selector
   const [gstFormData, setGstFormData] = useState({
     filingPeriod: "Q4 2024",
     businessNumber: "123456789",
@@ -47,7 +48,7 @@ const TaxGst = () => {
       icon: <AiOutlineFileText size={18} color="#2196F3" />,
       severityBg: '#bbdefb',
       severityColor: '#1976d2',
-      details: 'Building permit applications for the Smith, Williams, and Davis projects require review before submission to the municipal office by Friday.'
+      details: 'Building permit applications for Smith, Williams, and Davis projects require review before submission to the municipal office by Friday.'
     }
   ];
 
@@ -84,6 +85,12 @@ const TaxGst = () => {
     setGstFormData({ ...gstFormData, [name]: value });
   };
 
+  // Added handler for date range change
+  const handleDateRangeChange = (e) => {
+    setDateRange(e.target.value);
+    handleShowNotification(`Date range changed to: ${e.target.value}`);
+  };
+
   return (
     <div style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif', backgroundColor: '#f8f9fa', padding: '20px' }}>
       {/* Notification */}
@@ -104,43 +111,32 @@ const TaxGst = () => {
         </Alert>
       )}
 
-      {/* Header Section */}
-      <div style={{
-        backgroundColor: '#fff8e1',
-        padding: '12px 20px',
-        borderRadius: '6px',
-        marginBottom: '20px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        border: '1px solid #ffe082'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div style={{
-            backgroundColor: '#ff9800',
-            width: '24px',
-            height: '24px',
-            borderRadius: '4px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'white',
-            fontSize: '14px'
-          }}>
-            $           </div>
-          <span style={{ fontWeight: '600', color: '#333' }}>Bookkeeper Dashboard</span>
+      {/* Header Section - Updated to match previous components */}
+      <div className="d-flex justify-content-between align-items-center py-3 px-3 px-md-4 mb-3"
+           style={{
+             backgroundColor: '#FFF8E1',
+             border: '1px solid #FFE082',
+             borderRadius: '8px'
+           }}>
+        <div className="d-flex align-items-center gap-2">
+          <FaCalculator style={{ color: '#FF6F00' }} />
+          <span className="fw-bold" style={{ color: '#333' }}>Bookkeeper Dashboard</span>
         </div>
-        <div style={{
-          width: '24px',
-          height: '24px',
-          borderRadius: '4px',
-          backgroundColor: '#f5f5f5',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          cursor: 'pointer'
-        }}>
-          <span style={{ fontSize: '12px' }}>▼</span>
+        <div className="d-flex align-items-center gap-3">
+          <select 
+            className="form-select form-select-sm" 
+            value={dateRange}
+            onChange={handleDateRangeChange}
+            style={{
+              maxWidth: '150px',
+              fontSize: '14px'
+            }}>
+            <option>Today</option>
+            <option>This Week</option>
+            <option>This Month</option>
+            <option>This Year</option>
+          </select>
+          <FaArrowDown style={{ color: '#757575', cursor: 'pointer' }} />
         </div>
       </div>
 
