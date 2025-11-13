@@ -1,10 +1,164 @@
-import React from 'react';
-import { Container, Row, Col, Card, Button, Badge, Alert } from 'react-bootstrap';
-import { FaDollarSign, FaExclamationTriangle, FaFileInvoiceDollar, FaMoneyBillWave, FaChartLine, FaWallet, FaSync, FaEye, FaInfoCircle } from 'react-icons/fa';
+import React, { useState } from 'react';
+import { Container, Row, Col, Card, Button, Badge, Alert, Modal, Table } from 'react-bootstrap';
+import { FaDollarSign, FaExclamationTriangle, FaFileInvoiceDollar, FaMoneyBillWave, FaChartLine, FaWallet, FaSync, FaEye, FaInfoCircle, FaTimes, FaCheck, FaFileAlt } from 'react-icons/fa';
 
 const Banking = () => {
+  const [showNotification, setShowNotification] = useState(false);
+  const [notificationMessage, setNotificationMessage] = useState("");
+  const [notificationVariant, setNotificationVariant] = useState("success");
+  const [showTransactionModal, setShowTransactionModal] = useState(false);
+  const [showInsightModal, setShowInsightModal] = useState(false);
+  const [selectedAccount, setSelectedAccount] = useState(null);
+  const [selectedInsight, setSelectedInsight] = useState(null);
+  const [dateRange, setDateRange] = useState("Today");
+  const [syncingAccounts, setSyncingAccounts] = useState({
+    operating: false,
+    payroll: false,
+    projectMaterials: false
+  });
+
+  // Sample transaction data
+  const transactions = {
+    operating: [
+      { date: "2024-01-31", description: "Client Payment - Johnson Family", amount: "$15,000", type: "credit" },
+      { date: "2024-01-30", description: "Material Purchase - Home Depot", amount: "$3,500", type: "debit" },
+      { date: "2024-01-29", description: "Client Payment - Smith Residence", amount: "$8,000", type: "credit" },
+      { date: "2024-01-28", description: "Equipment Rental", amount: "$1,200", type: "debit" },
+    ],
+    payroll: [
+      { date: "2024-01-30", description: "Monthly Payroll", amount: "$25,000", type: "debit" },
+      { date: "2024-01-15", description: "Bi-weekly Payroll", amount: "$12,500", type: "debit" },
+      { date: "2024-01-01", description: "Bi-weekly Payroll", amount: "$12,500", type: "debit" },
+    ],
+    projectMaterials: [
+      { date: "2024-01-29", description: "Lumber Purchase", amount: "$5,800", type: "debit" },
+      { date: "2024-01-25", description: "Client Deposit - Brown Estate", amount: "$10,000", type: "credit" },
+      { date: "2024-01-22", description: "Plumbing Supplies", amount: "$2,300", type: "debit" },
+    ]
+  };
+
+  // Sample insights data
+  const insights = [
+    {
+      id: "quality-risk",
+      title: "Quality Risk",
+      type: "HIGH",
+      summary: "Weather conditions may impact concrete",
+      details: "Detailed analysis of weather conditions shows a 75% chance of rain in the next 48 hours. This could significantly impact concrete curing time for the foundation work scheduled this week. Recommended actions: 1) Delay concrete pouring by 2 days, 2) Prepare waterproof covers for the site, 3) Reschedule related tasks.",
+      action: "View Details"
+    },
+    {
+      id: "deposits",
+      title: "Deposits",
+      type: "MEDIUM",
+      summary: "$245k in client deposits expected",
+      details: "Three clients have pending deposits totaling $245,000. Johnson Family ($85,000) - Kitchen renovation, Brown Estate ($120,000) - Exterior work, Smith Residence ($40,000) - Bathroom remodel. All deposits are overdue by 5-7 days. Recommended actions: 1) Send payment reminders, 2) Follow up with phone calls, 3) Offer payment plan options if needed.",
+      action: "Process"
+    }
+  ];
+
+  const handleDateRangeChange = (e) => {
+    setDateRange(e.target.value);
+    setNotificationMessage(`Date range changed to: ${e.target.value}`);
+    setNotificationVariant("info");
+    setShowNotification(true);
+    setTimeout(() => setShowNotification(false), 3000);
+  };
+
+  const handleSyncAllAccounts = () => {
+    setNotificationMessage("All accounts are being synchronized...");
+    setNotificationVariant("info");
+    setShowNotification(true);
+    
+    // Set all accounts to syncing state
+    setSyncingAccounts({
+      operating: true,
+      payroll: true,
+      projectMaterials: true
+    });
+    
+    // Simulate sync completion after 2 seconds
+    setTimeout(() => {
+      setSyncingAccounts({
+        operating: false,
+        payroll: false,
+        projectMaterials: false
+      });
+      setNotificationMessage("All accounts synchronized successfully!");
+      setNotificationVariant("success");
+      setTimeout(() => setShowNotification(false), 3000);
+    }, 2000);
+  };
+
+  const handleViewTransactions = (accountName) => {
+    setSelectedAccount(accountName);
+    setShowTransactionModal(true);
+  };
+
+  const handleSyncAccount = (accountName) => {
+    setNotificationMessage(`Syncing ${accountName}...`);
+    setNotificationVariant("info");
+    setShowNotification(true);
+    
+    // Set specific account to syncing state
+    setSyncingAccounts({
+      ...syncingAccounts,
+      [accountName]: true
+    });
+    
+    // Simulate sync completion after 1.5 seconds
+    setTimeout(() => {
+      setSyncingAccounts({
+        ...syncingAccounts,
+        [accountName]: false
+      });
+      setNotificationMessage(`${accountName} synchronized successfully!`);
+      setNotificationVariant("success");
+      setTimeout(() => setShowNotification(false), 3000);
+    }, 1500);
+  };
+
+  const handleInsightAction = (insightId) => {
+    const insight = insights.find(i => i.id === insightId);
+    if (insight) {
+      setSelectedInsight(insight);
+      setShowInsightModal(true);
+    } else {
+      setNotificationMessage(`Action: ${insightId}`);
+      setNotificationVariant("info");
+      setShowNotification(true);
+      setTimeout(() => setShowNotification(false), 3000);
+    }
+  };
+
+  const handleInsightActionComplete = () => {
+    setNotificationMessage(`${selectedInsight.action} completed successfully`);
+    setNotificationVariant("success");
+    setShowNotification(true);
+    setShowInsightModal(false);
+    setTimeout(() => setShowNotification(false), 3000);
+  };
+
   return (
     <Container fluid className="px-3 px-md-4" style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>
+      {/* Notification */}
+      {showNotification && (
+        <Alert 
+          variant={notificationVariant} 
+          className="position-fixed" 
+          style={{ 
+            top: '20px', 
+            right: '20px', 
+            zIndex: 1000, 
+            minWidth: '300px' 
+          }}
+          onClose={() => setShowNotification(false)}
+          dismissible
+        >
+          {notificationMessage}
+        </Alert>
+      )}
+
       {/* Header */}
       <div className="d-flex flex-column flex-sm-row justify-content-between align-items-center p-3 mb-4 rounded"
            style={{
@@ -16,10 +170,14 @@ const Banking = () => {
           <span className="ms-2 fw-bold" style={{ color: '#333' }}>Bookkeeper Dashboard</span>
         </div>
         <div>
-          <select className="form-select form-select-sm" style={{
-            maxWidth: '150px',
-            fontSize: '14px'
-          }}>
+          <select 
+            className="form-select form-select-sm" 
+            value={dateRange}
+            onChange={handleDateRangeChange}
+            style={{
+              maxWidth: '150px',
+              fontSize: '14px'
+            }}>
             <option>Today</option>
             <option>This Week</option>
             <option>This Month</option>
@@ -71,7 +229,7 @@ const Banking = () => {
       }}>
         <Card.Header className="bg-white border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-center py-3">
           <h5 className="mb-3 mb-sm-0 fw-bold">Bank Accounts & Reconciliation</h5>
-          <Button variant="warning" size="sm" className="d-flex align-items-center rounded-pill">
+          <Button variant="warning" size="sm" className="d-flex align-items-center rounded-pill" onClick={handleSyncAllAccounts}>
             <FaSync className="me-2" /> Sync All Accounts
           </Button>
         </Card.Header>
@@ -91,11 +249,11 @@ const Banking = () => {
             </div>
             <hr className="my-2" />
             <div className="d-flex flex-wrap gap-2">
-              <Button variant="outline-dark" size="sm" className="d-flex align-items-center rounded-pill">
+              <Button variant="outline-dark" size="sm" className="d-flex align-items-center rounded-pill" onClick={() => handleViewTransactions("operating")}>
                 <FaEye className="me-1" /> View Transaction
               </Button>
-              <Button variant="outline-dark" size="sm" className="d-flex align-items-center rounded-pill">
-                <FaSync className="me-1" /> Sync
+              <Button variant="outline-dark" size="sm" className="d-flex align-items-center rounded-pill" onClick={() => handleSyncAccount("operating")}>
+                <FaSync className={`me-1 ${syncingAccounts.operating ? "spin-animation" : ""}`} /> Sync
               </Button>
             </div>
           </div>
@@ -115,11 +273,11 @@ const Banking = () => {
             </div>
             <hr className="my-2" />
             <div className="d-flex flex-wrap gap-2">
-              <Button variant="outline-dark" size="sm" className="d-flex align-items-center rounded-pill">
+              <Button variant="outline-dark" size="sm" className="d-flex align-items-center rounded-pill" onClick={() => handleViewTransactions("payroll")}>
                 <FaEye className="me-1" /> View Transaction
               </Button>
-              <Button variant="outline-dark" size="sm" className="d-flex align-items-center rounded-pill">
-                <FaSync className="me-1" /> Sync
+              <Button variant="outline-dark" size="sm" className="d-flex align-items-center rounded-pill" onClick={() => handleSyncAccount("payroll")}>
+                <FaSync className={`me-1 ${syncingAccounts.payroll ? "spin-animation" : ""}`} /> Sync
               </Button>
             </div>
           </div>
@@ -139,11 +297,11 @@ const Banking = () => {
             </div>
             <hr className="my-2" />
             <div className="d-flex flex-wrap gap-2">
-              <Button variant="outline-dark" size="sm" className="d-flex align-items-center rounded-pill">
+              <Button variant="outline-dark" size="sm" className="d-flex align-items-center rounded-pill" onClick={() => handleViewTransactions("projectMaterials")}>
                 <FaEye className="me-1" /> View Transaction
               </Button>
-              <Button variant="outline-dark" size="sm" className="d-flex align-items-center rounded-pill">
-                <FaSync className="me-1" /> Sync
+              <Button variant="outline-dark" size="sm" className="d-flex align-items-center rounded-pill" onClick={() => handleSyncAccount("projectMaterials")}>
+                <FaSync className={`me-1 ${syncingAccounts.projectMaterials ? "spin-animation" : ""}`} /> Sync
               </Button>
             </div>
           </div>
@@ -160,7 +318,7 @@ const Banking = () => {
           <h5 className="mb-3 mb-sm-0 fw-bold d-flex align-items-center">
             <FaInfoCircle className="me-2 text-primary" /> AI Insights & Recommendations
           </h5>
-          <Button variant="link" className="p-0 text-primary text-decoration-none">View All</Button>
+          <Button variant="link" className="p-0 text-primary text-decoration-none" onClick={() => handleInsightAction("View All Insights")}>View All</Button>
         </Card.Header>
         <Card.Body className="p-3 p-md-4">
           <div className="d-flex flex-column flex-md-row gap-3">
@@ -174,7 +332,7 @@ const Banking = () => {
                 </div>
                 <div className="small">
                   Weather conditions may impact concrete
-                  <Button variant="link" className="p-0 small text-primary text-decoration-none ms-2">View Details</Button>
+                  <Button variant="link" className="p-0 small text-primary text-decoration-none ms-2" onClick={() => handleInsightAction("quality-risk")}>View Details</Button>
                 </div>
               </div>
             </Alert>
@@ -189,13 +347,98 @@ const Banking = () => {
                 </div>
                 <div className="small">
                   $245k in client deposits expected
-                  <Button variant="link" className="p-0 small text-primary text-decoration-none ms-2">Process</Button>
+                  <Button variant="link" className="p-0 small text-primary text-decoration-none ms-2" onClick={() => handleInsightAction("deposits")}>Process</Button>
                 </div>
               </div>
             </Alert>
           </div>
         </Card.Body>
       </Card>
+
+      {/* Transaction Modal */}
+      <Modal show={showTransactionModal} onHide={() => setShowTransactionModal(false)} centered size="lg">
+        <Modal.Header closeButton>
+          <Modal.Title>Transactions - {selectedAccount === "operating" ? "Operating Account" : selectedAccount === "payroll" ? "Payroll Account" : "Project Materials Account"}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {selectedAccount && (
+            <Table striped bordered hover responsive>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Amount</th>
+                  <th>Type</th>
+                </tr>
+              </thead>
+              <tbody>
+                {transactions[selectedAccount].map((transaction, index) => (
+                  <tr key={index}>
+                    <td>{transaction.date}</td>
+                    <td>{transaction.description}</td>
+                    <td className={transaction.type === "credit" ? "text-success" : "text-danger"}>
+                      {transaction.type === "credit" ? "+" : "-"}{transaction.amount}
+                    </td>
+                    <td>
+                      <Badge bg={transaction.type === "credit" ? "success" : "danger"}>
+                        {transaction.type === "credit" ? "Credit" : "Debit"}
+                      </Badge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowTransactionModal(false)}>
+            Close
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* Insight Details Modal */}
+      <Modal show={showInsightModal} onHide={() => setShowInsightModal(false)} centered size="lg">
+        <Modal.Header closeButton>
+          <Modal.Title>{selectedInsight?.title}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {selectedInsight && (
+            <>
+              <div className="mb-3">
+                <strong>Type:</strong> <Badge bg={selectedInsight.type === "HIGH" ? "danger" : "success"}>{selectedInsight.type}</Badge>
+              </div>
+              <div className="mb-3">
+                <strong>Summary:</strong> {selectedInsight.summary}
+              </div>
+              <hr />
+              <div>
+                <strong>Details:</strong>
+                <p className="mt-2">{selectedInsight.details}</p>
+              </div>
+            </>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowInsightModal(false)}>
+            Close
+          </Button>
+          <Button variant="primary" onClick={handleInsightActionComplete}>
+            {selectedInsight?.action}
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      <style jsx>{`
+        .spin-animation {
+          animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+      `}</style>
     </Container>
   );
 };

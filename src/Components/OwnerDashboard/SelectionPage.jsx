@@ -1,15 +1,29 @@
 // SelectionsPage.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Container, Row, Col, Form, Button, Card, Badge, Alert } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faTrash, faEye } from '@fortawesome/free-solid-svg-icons';
+import { faTrash, faEye, faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 
 const SelectionsPage = () => {
+    const navigate = useNavigate();
+    const location = useLocation();
+    
+    // Get project name from location state
+    const projectName = location.state?.projectName || '';
+    const existingSelections = location.state?.existingSelections || {};
+    
     const [selectedSection, setSelectedSection] = useState('Finishing Materials');
-    const [notes, setNotes] = useState('Standard'); // Default note as shown
+    const [notes, setNotes] = useState('Standard');
     const [images, setImages] = useState([]);
+    
+    // State to store all selections
+    const [allSelections, setAllSelections] = useState(existingSelections || {});
+    
+    // State for current section data
+    const [currentSectionData, setCurrentSectionData] = useState([]);
 
-    // Sample data for Finishing Materials (as seen in screenshot)
+    // Sample data for different sections
     const finishingMaterials = [
         { label: 'Casing', materials: '', supplier: '' },
         { label: 'Baseboard', materials: '', supplier: '' },
@@ -25,7 +39,6 @@ const SelectionsPage = () => {
         { label: 'Toilet Paper Holders/Towel Bars', materials: '', supplier: '' },
     ];
 
-    // Sample data for Flooring (based on your screenshots)
     const flooringData = [
         { label: 'Front Entry', materials: '', supplier: '' },
         { label: 'Mudroom Floor', materials: '', supplier: '' },
@@ -73,6 +86,7 @@ const SelectionsPage = () => {
         { label: 'Basement Bathroom Cabinet  Colour (If Applicable)Laundry Cabinet Handle', materials: '', supplier: '' },
         { label: 'Basement Bathroom  Cabinet Handle (If Applicable)Laundry Cabinet Handle', materials: '', supplier: '' },
     ];
+    
     const PaintData = [
         { label: 'Primary Wall Paint', materials: '', supplier: '' },
         { label: 'Feature Wall Paint (If Applicable)', materials: '', supplier: '' },
@@ -81,6 +95,7 @@ const SelectionsPage = () => {
         { label: 'Railing Frame', materials: '', supplier: '' },
         { label: 'Any Highlights', materials: '', supplier: '' },
     ];
+    
     const PlumbingData = [
         { label: 'Main Kitchen Sink', materials: '', supplier: '' },
         { label: 'Spice Kitchen Sink (If Applicable', materials: '', supplier: '' },
@@ -108,6 +123,34 @@ const SelectionsPage = () => {
         { label: 'Basement Bathroom Vanity Mirror (If Applicable)', materials: '', supplier: '' },
     ];
 
+    // Initialize current section data
+    useEffect(() => {
+        let data = [];
+        
+        if (selectedSection === 'Finishing Materials') {
+            data = finishingMaterials;
+        } else if (selectedSection === 'Flooring') {
+            data = flooringData;
+        } else if (selectedSection === 'Cabinetry & Others') {
+            data = CabinetryAndOthers;
+        } else if (selectedSection === 'Paint') {
+            data = PaintData;
+        } else if(selectedSection === 'Plumbing') {
+            data = PlumbingData;
+        } else if(selectedSection === 'Mirror & Glasswork') {
+            data = MirrorAndGlasswork;
+        }
+        
+        // If we have existing data for this section, use it
+        if (allSelections[selectedSection]) {
+            data = allSelections[selectedSection].items || data;
+            setNotes(allSelections[selectedSection].notes || 'Standard');
+            setImages(allSelections[selectedSection].images || []);
+        }
+        
+        setCurrentSectionData(data);
+    }, [selectedSection, allSelections]);
+
     // Handle file upload
     const handleFileUpload = (e) => {
         const files = Array.from(e.target.files);
@@ -125,44 +168,66 @@ const SelectionsPage = () => {
         setImages(prev => prev.filter(img => img.id !== id));
     };
 
+    // Update item value in current section
+    const updateItemValue = (index, field, value) => {
+        const updated = [...currentSectionData];
+        updated[index][field] = value;
+        setCurrentSectionData(updated);
+    };
+
+    // Save current section data
+    const saveCurrentSection = () => {
+        setAllSelections(prev => ({
+            ...prev,
+            [selectedSection]: {
+                items: currentSectionData,
+                notes: notes,
+                images: images
+            }
+        }));
+    };
+
     // Handle form submission
     const handleSubmit = (e) => {
         e.preventDefault();
-        alert('Selections submitted successfully!');
-        // You can add your API call here
+        
+        // Save current section data
+        saveCurrentSection();
+        
+        // Navigate back to project management page with selections data
+        navigate('/project-management-owner', {
+            state: {
+                selections: allSelections,
+                projectName: projectName
+            }
+        });
     };
 
-    // Get current section data
-    const getCurrentSectionData = () => {
-        if (selectedSection === 'Finishing Materials') {
-            return finishingMaterials;
-        } else if (selectedSection === 'Flooring') {
-            return flooringData;
-        } else if (selectedSection === 'Cabinetry & Others') {
-            return CabinetryAndOthers;
-        } else if (selectedSection === 'Paint') {
-            return PaintData;
-        } else if(selectedSection === 'Plumbing') {
-            return PlumbingData;
-        } else if(selectedSection === 'Mirror & Glasswork') {
-            return MirrorAndGlasswork;
-        }
-        // Add more sections as needed
-        return [];
-    };
-
-    // Update item value in current section
-    const updateItemValue = (index, field, value) => {
-        const currentData = getCurrentSectionData();
-        const updated = [...currentData];
-        updated[index][field] = value;
-        // Since we're not storing this in state yet, you might want to add a state for each section later
-        // For now, this will work for display but won't persist changes between re-renders
-        // To make it persistent, you'd need to store each section's data in state
+    // Handle back button
+    const handleBack = () => {
+        // Save current section data before going back
+        saveCurrentSection();
+        
+        // Navigate back to project management page with selections data
+        navigate('/project-management-owner', {
+            state: {
+                selections: allSelections,
+                projectName: projectName
+            }
+        });
     };
 
     return (
         <div className="p-4 bg-white" style={{ minHeight: '100vh' }}>
+            {/* Header with Back Button */}
+            <div className="d-flex justify-content-between align-items-center mb-4">
+                <Button variant="light" className="d-flex align-items-center gap-2" onClick={handleBack}>
+                    <FontAwesomeIcon icon={faArrowLeft} /> Back to Projects
+                </Button>
+                <h5 className="fw-bold mb-0">{projectName} - Selections</h5>
+                <div></div> {/* Empty div for flex alignment */}
+            </div>
+
             {/* Section Selector */}
             <div className="mb-4">
                 <Form.Group controlId="sectionSelector" className='d-flex align-items-center'>
@@ -179,6 +244,11 @@ const SelectionsPage = () => {
                         <option>Plumbing</option>
                         <option>Mirror & Glasswork</option>
                     </Form.Select>
+                    
+                    {/* Show badge if section has been saved */}
+                    {allSelections[selectedSection] && (
+                        <Badge bg="success" className="ms-2">Saved</Badge>
+                    )}
                 </Form.Group>
             </div>
 
@@ -189,7 +259,7 @@ const SelectionsPage = () => {
 
                 {/* Material List - Match Screenshot Layout */}
                 <div className="mb-4">
-                    {getCurrentSectionData().map((item, index) => (
+                    {currentSectionData.map((item, index) => (
                         <Row key={index} className="align-items-center mb-3 g-3">
                             <Col md={3}>
                                 <Form.Label className="mb-0">{item.label}</Form.Label>
@@ -255,14 +325,22 @@ const SelectionsPage = () => {
                                                         className="img-fluid w-100 h-100 object-fit-cover"
                                                     />
                                                 </div>
-                                                <Button
-                                                    variant="primary"
-                                                    size="sm"
-                                                    onClick={() => window.open(image.url, '_blank')}
-                                                    className="mt-2"
-                                                >
-                                                    View
-                                                </Button>
+                                                <div className="d-flex gap-2">
+                                                    <Button
+                                                        variant="primary"
+                                                        size="sm"
+                                                        onClick={() => window.open(image.url, '_blank')}
+                                                    >
+                                                        <FontAwesomeIcon icon={faEye} />
+                                                    </Button>
+                                                    <Button
+                                                        variant="danger"
+                                                        size="sm"
+                                                        onClick={() => removeImage(image.id)}
+                                                    >
+                                                        <FontAwesomeIcon icon={faTrash} />
+                                                    </Button>
+                                                </div>
                                             </div>
                                         ))}
                                     </div>

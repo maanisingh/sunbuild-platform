@@ -72,11 +72,11 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
 
   const allMenus = {
     admin: [
-      { name: "Analytics", icon: faChartPie, path: "/analytics" },
+      { name: "Analytics", icon: faChartPie, path: "/admin-dashboard" },
       { name: "Daily Logs", icon: faBriefcase, path: "/daily-logs" },
-      { name: "Alerts", icon: faExclamationCircle, path: "/alerts" },
-      { name: "RFIs", icon: faUsers, path: "/rfis", hasDropdown: true },
-      { name: "Settings", icon: faUserGear, path: "/admin-settings" },
+      { name: "Project Management", icon: faExclamationCircle, path: "/admin-CeoJobs" },
+      { name: "Manage Users", icon: faUsers, path: "/admin-List", hasDropdown: true },
+      { name: "Settings", icon: faUserGear, path: "/admin-CeoSettings" },
     ],
     bookkeeper: [
       { name: "Dashboard", icon: faChartPie, path: "/bookkeeper-dashboard" },
@@ -100,7 +100,7 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
     owner: [
       { name: "Overview", icon: faUserTag, path: "/owner-dashboard" },
       { name: "Project Management", icon: faBriefcase, path: "/project-management-owner" },
-      { name: "Jobs Management", icon: faBriefcase, path: "/jobs-management" },
+      { name: "Jobs Management", icon: faBriefcase, path: "/owner-jobs-management" },
       {
         name: "Manage Users",
         icon: faUsers,

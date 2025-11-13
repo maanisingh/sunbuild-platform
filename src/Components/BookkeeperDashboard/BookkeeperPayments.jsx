@@ -1,36 +1,115 @@
-import React from "react";
-import { FiDownload, FiPlus, FiEye, FiFileText, FiMoreHorizontal } from "react-icons/fi";
+import React, { useState } from "react";
+import { FiDownload, FiPlus, FiEye, FiFileText, FiMoreHorizontal, FiX } from "react-icons/fi";
 
 const payments = [
   {
+    id: 1,
     type: "Invoice Payment",
     client: "Johnson Family",
     date: "30/01/2024",
     amount: "$15,000",
     method: "Bank Transfer",
     ref: "TXN-789654",
+    details: "Payment for kitchen renovation and bathroom fixtures. Project completed on 25/01/2024.",
+    status: "Completed"
   },
   {
+    id: 2,
     type: "BILL Payment",
     client: "Elite Cabinetry",
     date: "29/01/2024",
     amount: "$28,500",
     method: "ACH",
     ref: "ACH-455789",
+    details: "Payment for custom kitchen cabinets installation in the Brown Estate project.",
+    status: "Completed"
   },
   {
+    id: 3,
     type: "Invoice Payment",
     client: "Brown Estate",
     date: "28/01/2024",
     amount: "$8,500",
     method: "Check",
     ref: "CHK-1234",
+    details: "Partial payment for exterior landscaping and driveway construction.",
+    status: "Pending"
   },
 ];
 
+const insights = [
+  {
+    type: "high",
+    title: "Quality Risk",
+    detail: "Weather conditions may impact concrete",
+    action: "View Details",
+    content: "Detailed analysis of weather conditions shows a 75% chance of rain in the next 48 hours. This could significantly impact concrete curing time for the foundation work scheduled this week. Recommended actions: 1) Delay concrete pouring by 2 days, 2) Prepare waterproof covers for the site, 3) Reschedule related tasks."
+  },
+  {
+    type: "medium",
+    title: "Deposits",
+    detail: "$245k in client deposits expected",
+    action: "Process",
+    content: "Three clients have pending deposits totaling $245,000. Johnson Family ($85,000) - Kitchen renovation, Brown Estate ($120,000) - Exterior work, Smith Residence ($40,000) - Bathroom remodel. All deposits are overdue by 5-7 days. Recommended actions: 1) Send payment reminders, 2) Follow up with phone calls, 3) Offer payment plan options if needed."
+  },
+  {
+    type: "new",
+    title: "Documents",
+    detail: "3 permit applications require review",
+    action: "Review",
+    content: "Three permit applications are pending review: 1) Building permit for downtown office renovation (submitted 3 days ago), 2) Electrical permit for residential complex (submitted 5 days ago), 3) Plumbing permit for commercial kitchen (submitted 2 days ago). All applications require your approval before submission to the city. Recommended actions: 1) Review and approve/deny applications, 2) Prepare any additional documentation required, 3) Schedule inspections if approved."
+  }
+];
+
 export default function BookKeeperPayments() {
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [showInvoiceModal, setShowInvoiceModal] = useState(false);
+  const [showInsightModal, setShowInsightModal] = useState(false);
+  const [selectedPayment, setSelectedPayment] = useState(null);
+  const [selectedInsight, setSelectedInsight] = useState(null);
+  const [showNotification, setShowNotification] = useState(false);
+  const [notificationMessage, setNotificationMessage] = useState("");
+
+  const handleViewPayment = (payment) => {
+    setSelectedPayment(payment);
+    setShowPaymentModal(true);
+  };
+
+  const handleViewDetails = (payment) => {
+    setSelectedPayment(payment);
+    setShowPaymentModal(true);
+  };
+
+  const handleMoreOptions = (payment) => {
+    setNotificationMessage(`More options for payment ${payment.ref}`);
+    setShowNotification(true);
+    setTimeout(() => setShowNotification(false), 3000);
+  };
+
+  const handleExport = () => {
+    setNotificationMessage("Payment data exported successfully");
+    setShowNotification(true);
+    setTimeout(() => setShowNotification(false), 3000);
+  };
+
+  const handleCreateInvoice = () => {
+    setShowInvoiceModal(true);
+  };
+
+  const handleInsightAction = (insight) => {
+    setSelectedInsight(insight);
+    setShowInsightModal(true);
+  };
+
   return (
     <div style={styles.page}>
+      {/* Notification */}
+      {showNotification && (
+        <div style={styles.notification}>
+          {notificationMessage}
+        </div>
+      )}
+
       {/* Header */}
       <div style={styles.header}>
         <span style={styles.headerBadge}>Bookkeeper Dashboard</span>
@@ -51,11 +130,11 @@ export default function BookKeeperPayments() {
         <div style={styles.paymentHeader}>
           <h2 style={{ margin: 0 }}>Payment Tracking</h2>
           <div>
-            <button style={styles.exportButton} onClick={() => alert("Export clicked")}>
-              <FiDownload style={{ marginRight: 6 }} />
-              Export
-            </button>
-            <button style={styles.createButton} onClick={() => alert("Create Invoice clicked")}>
+           <button style={styles.exportButton} onClick={handleExport}>
+  <FiDownload style={{ marginRight: 6 }} />
+  Export
+</button>
+            <button style={styles.createButton} onClick={handleCreateInvoice}>
               <FiPlus style={{ marginRight: 6 }} />
               Create Invoice
             </button>
@@ -74,9 +153,9 @@ export default function BookKeeperPayments() {
               <p style={styles.paymentAmount}>{p.amount}</p>
               <p style={styles.paymentMethod}>{p.method}</p>
               <div style={styles.icons}>
-                <FiEye title="View" style={styles.icon} />
-                <FiFileText title="Details" style={styles.icon} />
-                <FiMoreHorizontal title="More" style={styles.icon} />
+                <FiEye title="View" style={styles.icon} onClick={() => handleViewPayment(p)} />
+                <FiFileText title="Details" style={styles.icon} onClick={() => handleViewDetails(p)} />
+                <FiMoreHorizontal title="More" style={styles.icon} onClick={() => handleMoreOptions(p)} />
               </div>
             </div>
           </div>
@@ -87,26 +166,161 @@ export default function BookKeeperPayments() {
       <div style={styles.insightsContainer}>
         <h3 style={{ marginBottom: 16 }}>AI Insights & Recommendations</h3>
         <div style={styles.insightsGrid}>
-          <InsightCard
-            type="high"
-            title="Quality Risk"
-            detail="Weather conditions may impact concrete"
-            action="View Details"
-          />
-          <InsightCard
-            type="medium"
-            title="Deposits"
-            detail="$245k in client deposits expected"
-            action="Process"
-          />
-          <InsightCard
-            type="new"
-            title="Documents"
-            detail="3 permit applications require review"
-            action="Review"
-          />
+          {insights.map((insight, i) => (
+            <InsightCard
+              key={i}
+              type={insight.type}
+              title={insight.title}
+              detail={insight.detail}
+              action={insight.action}
+              onActionClick={() => handleInsightAction(insight)}
+            />
+          ))}
         </div>
       </div>
+
+      {/* Payment Details Modal */}
+      {showPaymentModal && selectedPayment && (
+        <div style={styles.modalOverlay}>
+          <div style={styles.modal}>
+            <div style={styles.modalHeader}>
+              <h2>Payment Details</h2>
+              <FiX style={styles.closeIcon} onClick={() => setShowPaymentModal(false)} />
+            </div>
+            <div style={styles.modalContent}>
+              <div style={styles.detailRow}>
+                <span style={styles.detailLabel}>Payment Type:</span>
+                <span style={styles.detailValue}>{selectedPayment.type}</span>
+              </div>
+              <div style={styles.detailRow}>
+                <span style={styles.detailLabel}>Client:</span>
+                <span style={styles.detailValue}>{selectedPayment.client}</span>
+              </div>
+              <div style={styles.detailRow}>
+                <span style={styles.detailLabel}>Date:</span>
+                <span style={styles.detailValue}>{selectedPayment.date}</span>
+              </div>
+              <div style={styles.detailRow}>
+                <span style={styles.detailLabel}>Amount:</span>
+                <span style={styles.detailValue}>{selectedPayment.amount}</span>
+              </div>
+              <div style={styles.detailRow}>
+                <span style={styles.detailLabel}>Method:</span>
+                <span style={styles.detailValue}>{selectedPayment.method}</span>
+              </div>
+              <div style={styles.detailRow}>
+                <span style={styles.detailLabel}>Reference:</span>
+                <span style={styles.detailValue}>{selectedPayment.ref}</span>
+              </div>
+              <div style={styles.detailRow}>
+                <span style={styles.detailLabel}>Status:</span>
+                <span style={styles.detailValue}>{selectedPayment.status}</span>
+              </div>
+              <div style={styles.detailRow}>
+                <span style={styles.detailLabel}>Details:</span>
+                <span style={styles.detailValue}>{selectedPayment.details}</span>
+              </div>
+            </div>
+            <div style={styles.modalFooter}>
+              <button style={styles.modalButton} onClick={() => setShowPaymentModal(false)}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Insight Details Modal */}
+      {showInsightModal && selectedInsight && (
+        <div style={styles.modalOverlay}>
+          <div style={styles.modal}>
+            <div style={styles.modalHeader}>
+              <h2>{selectedInsight.title}</h2>
+              <FiX style={styles.closeIcon} onClick={() => setShowInsightModal(false)} />
+            </div>
+            <div style={styles.modalContent}>
+              <div style={styles.detailRow}>
+                <span style={styles.detailLabel}>Type:</span>
+                <span style={styles.detailValue}>{selectedInsight.type}</span>
+              </div>
+              <div style={styles.detailRow}>
+                <span style={styles.detailLabel}>Summary:</span>
+                <span style={styles.detailValue}>{selectedInsight.detail}</span>
+              </div>
+              <div style={styles.detailRow}>
+                <span style={styles.detailLabel}>Details:</span>
+                <span style={styles.detailValue}>{selectedInsight.content}</span>
+              </div>
+            </div>
+            <div style={styles.modalFooter}>
+              <button 
+                style={styles.modalButton} 
+                onClick={() => {
+                  setNotificationMessage(`${selectedInsight.action} completed successfully`);
+                  setShowNotification(true);
+                  setShowInsightModal(false);
+                  setTimeout(() => setShowNotification(false), 3000);
+                }}
+              >
+                {selectedInsight.action}
+              </button>
+              <button style={styles.modalButtonSecondary} onClick={() => setShowInsightModal(false)}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create Invoice Modal */}
+      {showInvoiceModal && (
+        <div style={styles.modalOverlay}>
+          <div style={styles.modal}>
+            <div style={styles.modalHeader}>
+              <h2>Create New Invoice</h2>
+              <FiX style={styles.closeIcon} onClick={() => setShowInvoiceModal(false)} />
+            </div>
+            <div style={styles.modalContent}>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>Client Name</label>
+                <input type="text" style={styles.formInput} placeholder="Enter client name" />
+              </div>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>Project</label>
+                <input type="text" style={styles.formInput} placeholder="Enter project name" />
+              </div>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>Amount</label>
+                <input type="text" style={styles.formInput} placeholder="Enter amount" />
+              </div>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>Due Date</label>
+                <input type="date" style={styles.formInput} />
+              </div>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>Description</label>
+                <textarea style={styles.formTextarea} rows="4" placeholder="Enter invoice description"></textarea>
+              </div>
+            </div>
+            <div style={styles.modalFooter}>
+              <button style={styles.modalButtonSecondary} onClick={() => setShowInvoiceModal(false)}>
+                Cancel
+              </button>
+              <button 
+                style={styles.modalButton} 
+                onClick={() => {
+                  setNotificationMessage("Invoice created successfully");
+                  setShowNotification(true);
+                  setShowInvoiceModal(false);
+                  setTimeout(() => setShowNotification(false), 3000);
+                }}
+              >
+                Create Invoice
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -126,7 +340,7 @@ function SummaryCard({ title, value, icon, trend }) {
   );
 }
 
-function InsightCard({ type, title, detail, action }) {
+function InsightCard({ type, title, detail, action, onActionClick }) {
   const borderColors = {
     high: "#dc2626",
     medium: "#16a34a",
@@ -142,7 +356,12 @@ function InsightCard({ type, title, detail, action }) {
     <div style={{ ...styles.insightCard, borderColor: borderColors[type], color: textColors[type] }}>
       <p style={{ fontWeight: "bold", marginBottom: 8 }}>{title}</p>
       <p style={{ marginBottom: 12 }}>{detail}</p>
-      <button style={{ ...styles.insightButton, color: textColors[type] }}>{action}</button>
+      <button 
+        style={{ ...styles.insightButton, color: textColors[type] }} 
+        onClick={onActionClick}
+      >
+        {action}
+      </button>
     </div>
   );
 }
@@ -314,5 +533,107 @@ const styles = {
     fontWeight: "600",
     textDecoration: "underline",
     padding: 0,
+  },
+  modalOverlay: {
+    position: "fixed",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 1000,
+  },
+  modal: {
+    backgroundColor: "white",
+    borderRadius: 8,
+    width: "90%",
+    maxWidth: "600px",
+    maxHeight: "80vh",
+    overflow: "auto",
+  },
+  modalHeader: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: "16px 20px",
+    borderBottom: "1px solid #e5e7eb",
+  },
+  closeIcon: {
+    cursor: "pointer",
+    fontSize: 20,
+  },
+  modalContent: {
+    padding: "20px",
+  },
+  detailRow: {
+    display: "flex",
+    marginBottom: "12px",
+  },
+  detailLabel: {
+    fontWeight: "600",
+    width: "120px",
+    flexShrink: 0,
+  },
+  detailValue: {
+    flex: 1,
+  },
+  modalFooter: {
+    display: "flex",
+    justifyContent: "flex-end",
+    padding: "16px 20px",
+    borderTop: "1px solid #e5e7eb",
+  },
+  modalButton: {
+    backgroundColor: "#fbbf24",
+    border: "none",
+    padding: "8px 16px",
+    borderRadius: 6,
+    cursor: "pointer",
+    fontWeight: "600",
+    marginLeft: "10px",
+  },
+  modalButtonSecondary: {
+    backgroundColor: "white",
+    border: "1px solid #d1d5db",
+    color: "#374151",
+    padding: "8px 16px",
+    borderRadius: 6,
+    cursor: "pointer",
+    fontWeight: "600",
+  },
+  formGroup: {
+    marginBottom: "16px",
+  },
+  formLabel: {
+    display: "block",
+    marginBottom: "6px",
+    fontWeight: "600",
+  },
+  formInput: {
+    width: "100%",
+    padding: "8px 12px",
+    border: "1px solid #d1d5db",
+    borderRadius: 6,
+  },
+  formTextarea: {
+    width: "100%",
+    padding: "8px 12px",
+    border: "1px solid #d1d5db",
+    borderRadius: 6,
+    resize: "vertical",
+  },
+  notification: {
+    position: "fixed",
+    top: "20px",
+    right: "20px",
+    backgroundColor: "#10b981",
+    color: "white",
+    padding: "12px 20px",
+    borderRadius: "6px",
+    boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
+    zIndex: 1000,
   },
 };

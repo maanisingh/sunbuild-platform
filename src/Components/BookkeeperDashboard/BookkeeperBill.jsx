@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Card,
   Button,
@@ -6,10 +6,86 @@ import {
   InputGroup,
   FormControl,
   Badge,
+  Modal,
+  Form,
+  Row,
+  Col,
+  Alert,
 } from "react-bootstrap";
 import { FaSearch, FaPlus, FaEye, FaPaperPlane } from "react-icons/fa";
 
 const Invoice = () => {
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showViewModal, setShowViewModal] = useState(false);
+  const [selectedBill, setSelectedBill] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [bills, setBills] = useState([
+    {
+      id: 1,
+      vendor: "Johnson Supplies",
+      bill: "Building Materials",
+      project: "PROJ-2024-089",
+      amount: "$25,000",
+      dueDate: "01/02/2024",
+      status: "Pending Approval",
+      statusType: "warning",
+      details: "Building materials for the foundation and structure of the new residential project.",
+      email: "billing@johnsonsupplies.com",
+    },
+    {
+      id: 2,
+      vendor: "Smith Traders",
+      bill: "Wood Panels",
+      project: "PROJ-2024-090",
+      amount: "$18,500",
+      dueDate: "05/02/2024",
+      status: "Due Soon",
+      statusType: "danger",
+      details: "Premium wood panels for custom cabinetry and interior design elements.",
+      email: "accounts@smithtraders.com",
+    },
+    {
+      id: 3,
+      vendor: "Williams Hardware",
+      bill: "Plumbing Fixtures",
+      project: "PROJ-2024-091",
+      amount: "$25,000",
+      dueDate: "10/02/2024",
+      status: "Approval",
+      statusType: "success",
+      details: "High-end plumbing fixtures for bathrooms and kitchen areas.",
+      email: "billing@williamshardware.com",
+    },
+    {
+      id: 4,
+      vendor: "Davis Electricals",
+      bill: "Wiring & Lights",
+      project: "PROJ-2024-092",
+      amount: "$22,750",
+      dueDate: "15/02/2024",
+      status: "overDue",
+      statusType: "danger",
+      details: "Complete electrical wiring system and lighting fixtures for the entire property.",
+      email: "accounts@daviselectricals.com",
+    },
+  ]);
+
+  const [newBill, setNewBill] = useState({
+    vendor: "",
+    bill: "",
+    project: "",
+    amount: "",
+    dueDate: "",
+    details: "",
+    email: "",
+  });
+
+  const [notification, setNotification] = useState({
+    show: false,
+    message: "",
+    variant: "success",
+  });
+
   const stats = [
     { title: "Outstanding AR", value: "$72,250", icon: "💵" },
     { title: "Overdue Bills", value: "8", icon: "⚠" },
@@ -19,50 +95,99 @@ const Invoice = () => {
     { title: "Monthly Expenses", value: "$185,000", icon: "📉" },
   ];
 
-  const invoices = [
-    {
-      vendor: "Johnson Supplies",
-      bill: "Building Materials",
-      project: "PROJ-2024-089",
-      amount: "$25,000",
-      dueDate: "01/02/2024",
+  // Filter bills based on search term
+  const filteredBills = bills.filter(
+    (bill) =>
+      bill.vendor.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      bill.bill.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      bill.project.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const handleViewBill = (bill) => {
+    setSelectedBill(bill);
+    setShowViewModal(true);
+  };
+
+  const handleSendReminder = (bill) => {
+    setNotification({
+      show: true,
+      message: `Reminder sent to ${bill.vendor} at ${bill.email}`,
+      variant: "info",
+    });
+    setTimeout(() => {
+      setNotification({ show: false, message: "", variant: "success" });
+    }, 3000);
+  };
+
+  const handleCreateBill = () => {
+    // Create new bill object
+    const bill = {
+      id: bills.length + 1,
+      vendor: newBill.vendor,
+      bill: newBill.bill,
+      project: newBill.project,
+      amount: `$${newBill.amount}`,
+      dueDate: newBill.dueDate,
       status: "Pending Approval",
       statusType: "warning",
-    },
-    {
-      vendor: "Smith Traders",
-      bill: "Wood Panels",
-      project: "PROJ-2024-090",
-      amount: "$18,500",
-      dueDate: "05/02/2024",
-      status: "Due Soon",
-      statusType: "danger",
-    },
-    {
-      vendor: "Williams Hardware",
-      bill: "Plumbing Fixtures",
-      project: "PROJ-2024-091",
-      amount: "$25,000",
-      dueDate: "10/02/2024",
-      status: "Approval",
-      statusType: "success",
-    },
-    {
-      vendor: "Davis Electricals",
-      bill: "Wiring & Lights",
-      project: "PROJ-2024-092",
-      amount: "$22,750",
-      dueDate: "15/02/2024",
-      status: "overDue",
-      statusType: "danger",
-    },
-  ];
+      details: newBill.details,
+      email: newBill.email,
+    };
+
+    // Add to bills array
+    setBills([...bills, bill]);
+    
+    // Reset form and close modal
+    setNewBill({
+      vendor: "",
+      bill: "",
+      project: "",
+      amount: "",
+      dueDate: "",
+      details: "",
+      email: "",
+    });
+    setShowCreateModal(false);
+    
+    // Show notification
+    setNotification({
+      show: true,
+      message: `Bill for ${bill.vendor} created successfully`,
+      variant: "success",
+    });
+    setTimeout(() => {
+      setNotification({ show: false, message: "", variant: "success" });
+    }, 3000);
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setNewBill({ ...newBill, [name]: value });
+  };
 
   return (
     <div
       className="container-fluid py-4 px-3"
       style={{ backgroundColor: "#f7f8fc", minHeight: "100vh" }}
     >
+      {/* Notification */}
+      {notification.show && (
+        <Alert
+          variant={notification.variant}
+          className="position-fixed"
+          style={{
+            top: "20px",
+            right: "20px",
+            zIndex: "9999",
+            minWidth: "300px",
+          }}
+          onClose={() => setNotification({ show: false })}
+          dismissible
+        >
+          {notification.message}
+        </Alert>
+      )}
+
       {/* Header */}
       <div className="d-flex align-items-center mb-4">
         <div
@@ -99,6 +224,8 @@ const Invoice = () => {
               <FormControl
                 placeholder="Search Bills..."
                 aria-label="Search Bills"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
               />
               <Button variant="outline-secondary" id="button-search">
                 <FaSearch />
@@ -109,7 +236,7 @@ const Invoice = () => {
               variant="warning"
               className="fw-semibold text-dark d-flex align-items-center"
               style={{ whiteSpace: "nowrap" }}
-              onClick={() => alert("Create Bill Clicked!")}
+              onClick={() => setShowCreateModal(true)}
             >
               <FaPlus className="me-2" /> Create Bill
             </Button>
@@ -129,25 +256,30 @@ const Invoice = () => {
                 </tr>
               </thead>
               <tbody>
-                {invoices.map((inv, idx) => (
+                {filteredBills.map((bill, idx) => (
                   <tr key={idx}>
-                    <td>{inv.vendor}</td>
-                    <td>{inv.bill}</td>
-                    <td>{inv.project}</td>
-                    <td>{inv.amount}</td>
-                    <td>{inv.dueDate}</td>
+                    <td>{bill.vendor}</td>
+                    <td>{bill.bill}</td>
+                    <td>{bill.project}</td>
+                    <td>{bill.amount}</td>
+                    <td>{bill.dueDate}</td>
                     <td>
-                      <Badge bg={inv.statusType}>{inv.status}</Badge>
+                      <Badge bg={bill.statusType}>{bill.status}</Badge>
                     </td>
                     <td>
                       <Button
                         variant="outline-secondary"
                         size="sm"
                         className="me-2"
+                        onClick={() => handleViewBill(bill)}
                       >
                         <FaEye />
                       </Button>
-                      <Button variant="outline-secondary" size="sm">
+                      <Button
+                        variant="outline-secondary"
+                        size="sm"
+                        onClick={() => handleSendReminder(bill)}
+                      >
                         <FaPaperPlane />
                       </Button>
                     </td>
@@ -226,6 +358,153 @@ const Invoice = () => {
           </div>
         </Card.Body>
       </Card>
+
+      {/* Create Bill Modal */}
+      <Modal show={showCreateModal} onHide={() => setShowCreateModal(false)} centered size="lg">
+        <Modal.Header closeButton>
+          <Modal.Title>Create New Bill</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Form>
+            <Row className="mb-3">
+              <Col md={6}>
+                <Form.Group controlId="vendorName">
+                  <Form.Label>Vendor Name</Form.Label>
+                  <Form.Control
+                    type="text"
+                    placeholder="Enter vendor name"
+                    name="vendor"
+                    value={newBill.vendor}
+                    onChange={handleInputChange}
+                    required
+                  />
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group controlId="billName">
+                  <Form.Label>Bill Description</Form.Label>
+                  <Form.Control
+                    type="text"
+                    placeholder="Enter bill description"
+                    name="bill"
+                    value={newBill.bill}
+                    onChange={handleInputChange}
+                    required
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+            <Row className="mb-3">
+              <Col md={6}>
+                <Form.Group controlId="project">
+                  <Form.Label>Project</Form.Label>
+                  <Form.Control
+                    type="text"
+                    placeholder="Enter project ID"
+                    name="project"
+                    value={newBill.project}
+                    onChange={handleInputChange}
+                    required
+                  />
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group controlId="amount">
+                  <Form.Label>Amount</Form.Label>
+                  <Form.Control
+                    type="number"
+                    placeholder="Enter amount"
+                    name="amount"
+                    value={newBill.amount}
+                    onChange={handleInputChange}
+                    required
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+            <Row className="mb-3">
+              <Col md={6}>
+                <Form.Group controlId="dueDate">
+                  <Form.Label>Due Date</Form.Label>
+                  <Form.Control
+                    type="date"
+                    name="dueDate"
+                    value={newBill.dueDate}
+                    onChange={handleInputChange}
+                    required
+                  />
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group controlId="email">
+                  <Form.Label>Vendor Email</Form.Label>
+                  <Form.Control
+                    type="email"
+                    placeholder="Enter vendor email"
+                    name="email"
+                    value={newBill.email}
+                    onChange={handleInputChange}
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+            <Form.Group className="mb-3" controlId="details">
+              <Form.Label>Details</Form.Label>
+              <Form.Control
+                as="textarea"
+                rows={3}
+                placeholder="Enter bill details"
+                name="details"
+                value={newBill.details}
+                onChange={handleInputChange}
+              />
+            </Form.Group>
+          </Form>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowCreateModal(false)}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={handleCreateBill}>
+            Create Bill
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* View Bill Modal */}
+      <Modal show={showViewModal} onHide={() => setShowViewModal(false)} centered size="lg">
+        <Modal.Header closeButton>
+          <Modal.Title>Bill Details: {selectedBill?.bill}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {selectedBill && (
+            <>
+              <Row className="mb-3">
+                <Col md={6}>
+                  <p><strong>Vendor:</strong> {selectedBill.vendor}</p>
+                  <p><strong>Bill:</strong> {selectedBill.bill}</p>
+                  <p><strong>Amount:</strong> {selectedBill.amount}</p>
+                </Col>
+                <Col md={6}>
+                  <p><strong>Project:</strong> {selectedBill.project}</p>
+                  <p><strong>Due Date:</strong> {selectedBill.dueDate}</p>
+                  <p><strong>Status:</strong> <Badge bg={selectedBill.statusType}>{selectedBill.status}</Badge></p>
+                </Col>
+              </Row>
+              <hr />
+              <h6>Details</h6>
+              <p>{selectedBill.details}</p>
+              <hr />
+              <p><strong>Vendor Email:</strong> {selectedBill.email}</p>
+            </>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowViewModal(false)}>
+            Close
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </div>
   );
 };

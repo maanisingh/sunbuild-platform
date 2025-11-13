@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Eye, Mail, Clock, User, Home } from "lucide-react";
+import { Modal, Button, Form } from "react-bootstrap";
 import "./ClientSchedule.css";
 
 const ClientSchedule = () => {
@@ -32,6 +33,46 @@ const ClientSchedule = () => {
       status: "starting soon",
     },
   ]);
+
+  // State for modals
+  const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [showMessageModal, setShowMessageModal] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [message, setMessage] = useState({
+    recipient: '',
+    subject: '',
+    content: ''
+  });
+
+  // Event handlers
+  const handleViewDetails = (item) => {
+    setSelectedItem(item);
+    setShowDetailsModal(true);
+  };
+
+  const handleMessagePM = (item) => {
+    setSelectedItem(item);
+    setMessage({
+      recipient: item.contractor,
+      subject: `Regarding: ${item.title}`,
+      content: ''
+    });
+    setShowMessageModal(true);
+  };
+
+  const handleSendMessage = () => {
+    if (message.recipient && message.subject && message.content) {
+      alert("Message sent successfully!");
+      setShowMessageModal(false);
+      setMessage({
+        recipient: '',
+        subject: '',
+        content: ''
+      });
+    } else {
+      alert("Please fill all fields");
+    }
+  };
 
   return (
     <div className="projsched-main-wrapper">
@@ -84,11 +125,17 @@ const ClientSchedule = () => {
 
             {/* Card Actions */}
             <div className="projsched-card-actions">
-              <button className="projsched-btn projsched-btn-view">
+              <button 
+                className="projsched-btn projsched-btn-view"
+                onClick={() => handleViewDetails(item)}
+              >
                 <Eye size={18} />
                 <span>View details</span>
               </button>
-              <button className="projsched-btn projsched-btn-message">
+              <button 
+                className="projsched-btn projsched-btn-message"
+                onClick={() => handleMessagePM(item)}
+              >
                 <Mail size={18} />
                 <span>Message PM</span>
               </button>
@@ -96,6 +143,86 @@ const ClientSchedule = () => {
           </div>
         ))}
       </div>
+
+      {/* View Details Modal */}
+      <Modal show={showDetailsModal} onHide={() => setShowDetailsModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Schedule Details</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {selectedItem && (
+            <>
+              <h5>{selectedItem.title}</h5>
+              <p><strong>Description:</strong> {selectedItem.description}</p>
+              <p><strong>Contractor:</strong> {selectedItem.contractor}</p>
+              <p><strong>Duration:</strong> {selectedItem.duration}</p>
+              <p><strong>Date:</strong> {selectedItem.date}</p>
+              <p><strong>Status:</strong> {selectedItem.status}</p>
+            </>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowDetailsModal(false)}>
+            Close
+          </Button>
+          <Button 
+            variant="primary" 
+            onClick={() => {
+              handleMessagePM(selectedItem);
+              setShowDetailsModal(false);
+            }}
+          >
+            Message Contractor
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* Message PM Modal */}
+      <Modal show={showMessageModal} onHide={() => setShowMessageModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Send Message</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Form>
+            <Form.Group className="mb-3">
+              <Form.Label>To</Form.Label>
+              <Form.Control
+                type="text"
+                value={message.recipient}
+                onChange={(e) => setMessage({...message, recipient: e.target.value})}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Subject</Form.Label>
+              <Form.Control
+                type="text"
+                value={message.subject}
+                onChange={(e) => setMessage({...message, subject: e.target.value})}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Message</Form.Label>
+              <Form.Control
+                as="textarea"
+                rows={4}
+                value={message.content}
+                onChange={(e) => setMessage({...message, content: e.target.value})}
+              />
+            </Form.Group>
+          </Form>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowMessageModal(false)}>
+            Cancel
+          </Button>
+          <Button 
+            variant="primary" 
+            onClick={handleSendMessage}
+          >
+            Send Message
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </div>
   );
 };

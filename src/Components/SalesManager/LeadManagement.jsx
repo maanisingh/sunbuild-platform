@@ -1,10 +1,164 @@
-import React from 'react';
-import { Container, Row, Col, Card, Button, Form, Badge, Table, Navbar, Nav, Dropdown, OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { FaUser, FaChartLine, FaDollarSign, FaCheck, FaRocket, FaFileAlt, FaPhone, FaEnvelope, FaSms, FaEye, FaEdit, FaSearch, FaDownload, FaPlus, FaChevronDown } from 'react-icons/fa';
+import React, { useState } from 'react';
+import { Container, Row, Col, Card, Button, Form, Badge, Table, Navbar, Nav, Dropdown, OverlayTrigger, Tooltip, Modal, Alert } from 'react-bootstrap';
+import { FaUser, FaChartLine, FaDollarSign, FaCheck, FaRocket, FaFileAlt, FaPhone, FaEnvelope, FaSms, FaEye, FaEdit, FaSearch, FaDownload, FaPlus, FaChevronDown, FaTimes } from 'react-icons/fa';
 
 const LeadManagement = () => {
+  const [showNotification, setShowNotification] = useState(false);
+  const [notificationMessage, setNotificationMessage] = useState("");
+  const [notificationVariant, setNotificationVariant] = useState("success");
+  const [showAddLeadModal, setShowAddLeadModal] = useState(false);
+  const [showLeadDetailsModal, setShowLeadDetailsModal] = useState(false);
+  const [showInsightModal, setShowInsightModal] = useState(false);
+  const [selectedLead, setSelectedLead] = useState(null);
+  const [selectedInsight, setSelectedInsight] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  
+  const [newLead, setNewLead] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    estimatedValue: "",
+    source: "",
+    assignedTo: "",
+    nextAction: "",
+    notes: ""
+  });
+
+  const handleShowNotification = (message, variant = "success") => {
+    setNotificationMessage(message);
+    setNotificationVariant(variant);
+    setShowNotification(true);
+    setTimeout(() => setShowNotification(false), 3000);
+  };
+
+  const handleAddLead = () => {
+    setShowAddLeadModal(true);
+  };
+
+  const handleSaveLead = () => {
+    handleShowNotification("New lead added successfully!");
+    setNewLead({
+      name: "",
+      email: "",
+      phone: "",
+      estimatedValue: "",
+      source: "",
+      assignedTo: "",
+      nextAction: "",
+      notes: ""
+    });
+    setShowAddLeadModal(false);
+  };
+
+  const handleExportLeads = () => {
+    handleShowNotification("Exporting leads data...");
+  };
+
+  const handleLeadAction = (action, lead) => {
+    setSelectedLead(lead);
+    if (action === "view") {
+      setShowLeadDetailsModal(true);
+    } else if (action === "edit") {
+      handleShowNotification(`Opening edit form for ${lead.name}`);
+    } else if (action === "call") {
+      handleShowNotification(`Initiating call to ${lead.phone}`);
+    } else if (action === "email") {
+      handleShowNotification(`Opening email client for ${lead.email}`);
+    } else if (action === "sms") {
+      handleShowNotification(`Opening SMS client for ${lead.phone}`);
+    }
+  };
+
+  const handleInsightAction = (insight) => {
+    setSelectedInsight(insight);
+    setShowInsightModal(true);
+  };
+
+  const handleViewAllInsights = () => {
+    handleShowNotification("Opening all insights view...");
+  };
+
+  const handleLeadFormChange = (e) => {
+    const { name, value } = e.target;
+    setNewLead({ ...newLead, [name]: value });
+  };
+
+  const leads = [
+    {
+      id: 1,
+      name: "Robert & Maria Chen",
+      email: "robert.chen@mail.com",
+      phone: "(604) 55-0123",
+      estimatedValue: "$675,000",
+      source: "Website",
+      assignedTo: "Sarah Johnson",
+      nextAction: "Site Visit Scheduled",
+      notes: "Looking for custom waterfront home. Budget confirmed.",
+      status: "Hot Lead",
+      stage: "Proposal"
+    },
+    {
+      id: 2,
+      name: "Robert & Maria Chen",
+      email: "robert.chen@mail.com",
+      phone: "(604) 55-0123",
+      estimatedValue: "$675,000",
+      source: "Website",
+      assignedTo: "Sarah Johnson",
+      nextAction: "Site Visit Scheduled",
+      notes: "Looking for custom waterfront home. Budget confirmed.",
+      status: "Hot Lead",
+      stage: "Proposal"
+    }
+  ];
+
+  const insights = [
+    {
+      id: 1,
+      title: "Quality Risk",
+      status: "HIGH",
+      description: "Weather conditions may impact concrete",
+      details: "Weather forecasts indicate potential rain in the next 48 hours which may affect concrete pouring for Johnson project. Consider rescheduling or implementing protective measures.",
+      action: "View Details"
+    },
+    {
+      id: 2,
+      title: "Deposits",
+      status: "MEDIUM",
+      description: "$245k in client deposits expected",
+      details: "Three clients have indicated they will be making deposits totaling $245,000 by end of this week. Ensure proper tracking and allocation to respective projects.",
+      action: "Process"
+    },
+    {
+      id: 3,
+      title: "Documents",
+      status: "NEW",
+      description: "Contract signatures require review",
+      details: "Building permit applications for Smith, Williams, and Davis projects require review before submission to municipal office by Friday.",
+      action: "Review"
+    }
+  ];
+
   return (
     <div style={{ padding: '20px', backgroundColor: '#f8f9fa', fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>
+      {/* Notification */}
+      {showNotification && (
+        <Alert 
+          variant={notificationVariant} 
+          className="position-fixed" 
+          style={{ 
+            top: '20px', 
+            right: '20px', 
+            zIndex: 1000, 
+            minWidth: '300px' 
+          }}
+          onClose={() => setShowNotification(false)}
+          dismissible
+        >
+          {notificationMessage}
+        </Alert>
+      )}
+
       {/* Top Navigation Bar */}
       <div style={{
         backgroundColor: '#FFF8E1',
@@ -45,6 +199,7 @@ const LeadManagement = () => {
           </svg>
         </div>
       </div>
+
       {/* Dashboard Stats */}
       <Container fluid style={{ padding: '1rem' }}>
         <Row className="g-3">
@@ -240,6 +395,8 @@ const LeadManagement = () => {
             <Form.Control 
               type="text" 
               placeholder="Search" 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
               style={{ 
                 width: '200px', 
                 borderRadius: '4px', 
@@ -249,6 +406,7 @@ const LeadManagement = () => {
             />
             <Button 
               variant="warning" 
+              onClick={handleAddLead}
               style={{ 
                 backgroundColor: '#FFC107', 
                 borderColor: '#FFC107', 
@@ -262,6 +420,7 @@ const LeadManagement = () => {
             </Button>
             <Button 
               variant="outline-secondary" 
+              onClick={handleExportLeads}
               style={{ 
                 borderRadius: '4px',
                 padding: '0.5rem 1rem',
@@ -277,283 +436,171 @@ const LeadManagement = () => {
 
         {/* Lead Cards */}
         <Row className="g-3">
-          <Col xs={12}>
-            <Card style={{ 
-              backgroundColor: 'white', 
-              borderRadius: '8px', 
-              boxShadow: '0 2px 4px rgba(0,0,0,0.05)', 
-              padding: '1rem',
-              marginBottom: '1rem'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
-                <div style={{ 
-                  width: '40px', 
-                  height: '40px', 
-                  borderRadius: '50%', 
-                  backgroundColor: '#9C27B0', 
-                  display: 'flex', 
-                  justifyContent: 'center', 
-                  alignItems: 'center',
-                  color: 'white',
-                  fontWeight: 'bold',
-                  fontSize: '16px'
-                }}>
-                  R
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: '600', fontSize: '14px' }}>Robert & Maria Chen</div>
-                  <div style={{ fontSize: '12px', color: '#6c757d' }}>robert.chen@mail.com | (604) 55-0123</div>
-                </div>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <Badge bg="warning" style={{ 
-                    fontSize: '12px', 
-                    fontWeight: '600', 
-                    padding: '0.25rem 0.5rem',
-                    borderRadius: '4px'
-                  }}>
-                    Hot Lead
-                  </Badge>
-                  <Badge bg="light" style={{ 
-                    fontSize: '12px', 
-                    fontWeight: '600', 
-                    padding: '0.25rem 0.5rem',
-                    borderRadius: '4px',
-                    color: '#673AB7',
-                    border: '1px solid #673AB7'
-                  }}>
-                    Proposal
-                  </Badge>
-                </div>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
-                <div>
-                  <div style={{ fontSize: '12px', color: '#6c757d', marginBottom: '0.25rem' }}>Estimated Value</div>
-                  <div style={{ fontWeight: '600', fontSize: '14px' }}>$675,000</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: '12px', color: '#6c757d', marginBottom: '0.25rem' }}>Source</div>
-                  <div style={{ fontSize: '14px' }}>Website</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: '12px', color: '#6c757d', marginBottom: '0.25rem' }}>Assigned</div>
-                  <div style={{ fontSize: '14px' }}>Sarah Johnson</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: '12px', color: '#6c757d', marginBottom: '0.25rem' }}>Next Action</div>
-                  <div style={{ fontSize: '14px' }}>Site Visit Scheduled</div>
-                </div>
-              </div>
-
-              <div style={{ 
-                backgroundColor: '#FFF3E0', 
-                padding: '0.75rem', 
-                borderRadius: '4px', 
+          {leads.map((lead, index) => (
+            <Col xs={12} key={index}>
+              <Card style={{ 
+                backgroundColor: 'white', 
+                borderRadius: '8px', 
+                boxShadow: '0 2px 4px rgba(0,0,0,0.05)', 
+                padding: '1rem',
                 marginBottom: '1rem'
               }}>
-                <div style={{ fontWeight: '600', fontSize: '14px', marginBottom: '0.25rem' }}>
-                  Next Action: Site Visit Scheduled
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
+                  <div style={{ 
+                    width: '40px', 
+                    height: '40px', 
+                    borderRadius: '50%', 
+                    backgroundColor: '#9C27B0', 
+                    display: 'flex', 
+                    justifyContent: 'center', 
+                    alignItems: 'center',
+                    color: 'white',
+                    fontWeight: 'bold',
+                    fontSize: '16px'
+                  }}>
+                    R
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: '600', fontSize: '14px' }}>{lead.name}</div>
+                    <div style={{ fontSize: '12px', color: '#6c757d' }}>{lead.email} | {lead.phone}</div>
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <Badge bg="warning" style={{ 
+                      fontSize: '12px', 
+                      fontWeight: '600', 
+                      padding: '0.25rem 0.5rem',
+                      borderRadius: '4px'
+                    }}>
+                      {lead.status}
+                    </Badge>
+                    <Badge bg="light" style={{ 
+                      fontSize: '12px', 
+                      fontWeight: '600', 
+                      padding: '0.25rem 0.5rem',
+                      borderRadius: '4px',
+                      color: '#673AB7',
+                      border: '1px solid #673AB7'
+                    }}>
+                      {lead.stage}
+                    </Badge>
+                  </div>
                 </div>
-                <div style={{ fontSize: '14px' }}>
-                  Notes: Looking for custom waterfront home. Budget confirmed.
-                </div>
-              </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <Button variant="outline-secondary" size="sm" style={{ 
-                    borderRadius: '4px',
-                    padding: '0.25rem 0.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.25rem',
-                    fontSize: '12px'
-                  }}>
-                    <FaPhone /> Call
-                  </Button>
-                  <Button variant="outline-primary" size="sm" style={{ 
-                    borderRadius: '4px',
-                    padding: '0.25rem 0.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.25rem',
-                    fontSize: '12px'
-                  }}>
-                    <FaEnvelope /> Email
-                  </Button>
-                  <Button variant="outline-dark" size="sm" style={{ 
-                    borderRadius: '4px',
-                    padding: '0.25rem 0.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.25rem',
-                    fontSize: '12px'
-                  }}>
-                    <FaSms /> SMS
-                  </Button>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
+                  <div>
+                    <div style={{ fontSize: '12px', color: '#6c757d', marginBottom: '0.25rem' }}>Estimated Value</div>
+                    <div style={{ fontWeight: '600', fontSize: '14px' }}>{lead.estimatedValue}</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '12px', color: '#6c757d', marginBottom: '0.25rem' }}>Source</div>
+                    <div style={{ fontSize: '14px' }}>{lead.source}</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '12px', color: '#6c757d', marginBottom: '0.25rem' }}>Assigned</div>
+                    <div style={{ fontSize: '14px' }}>{lead.assignedTo}</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '12px', color: '#6c757d', marginBottom: '0.25rem' }}>Next Action</div>
+                    <div style={{ fontSize: '14px' }}>{lead.nextAction}</div>
+                  </div>
                 </div>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <Button variant="outline-secondary" size="sm" style={{ 
-                    borderRadius: '4px',
-                    padding: '0.25rem 0.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.25rem'
-                  }}>
-                    <FaEye />
-                  </Button>
-                  <Button variant="outline-secondary" size="sm" style={{ 
-                    borderRadius: '4px',
-                    padding: '0.25rem 0.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.25rem'
-                  }}>
-                    <FaEdit />
-                  </Button>
-                </div>
-              </div>
-            </Card>
-          </Col>
 
-          <Col xs={12}>
-            <Card style={{ 
-              backgroundColor: 'white', 
-              borderRadius: '8px', 
-              boxShadow: '0 2px 4px rgba(0,0,0,0.05)', 
-              padding: '1rem',
-              marginBottom: '1rem'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
                 <div style={{ 
-                  width: '40px', 
-                  height: '40px', 
-                  borderRadius: '50%', 
-                  backgroundColor: '#9C27B0', 
-                  display: 'flex', 
-                  justifyContent: 'center', 
-                  alignItems: 'center',
-                  color: 'white',
-                  fontWeight: 'bold',
-                  fontSize: '16px'
+                  backgroundColor: '#FFF3E0', 
+                  padding: '0.75rem', 
+                  borderRadius: '4px', 
+                  marginBottom: '1rem'
                 }}>
-                  R
+                  <div style={{ fontWeight: '600', fontSize: '14px', marginBottom: '0.25rem' }}>
+                    Next Action: {lead.nextAction}
+                  </div>
+                  <div style={{ fontSize: '14px' }}>
+                    Notes: {lead.notes}
+                  </div>
                 </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: '600', fontSize: '14px' }}>Robert & Maria Chen</div>
-                  <div style={{ fontSize: '12px', color: '#6c757d' }}>robert.chen@mail.com | (604) 55-0123</div>
-                </div>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <Badge bg="warning" style={{ 
-                    fontSize: '12px', 
-                    fontWeight: '600', 
-                    padding: '0.25rem 0.5rem',
-                    borderRadius: '4px'
-                  }}>
-                    Hot Lead
-                  </Badge>
-                  <Badge bg="light" style={{ 
-                    fontSize: '12px', 
-                    fontWeight: '600', 
-                    padding: '0.25rem 0.5rem',
-                    borderRadius: '4px',
-                    color: '#673AB7',
-                    border: '1px solid #673AB7'
-                  }}>
-                    Proposal
-                  </Badge>
-                </div>
-              </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
-                <div>
-                  <div style={{ fontSize: '12px', color: '#6c757d', marginBottom: '0.25rem' }}>Estimated Value</div>
-                  <div style={{ fontWeight: '600', fontSize: '14px' }}>$675,000</div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <Button 
+                      variant="outline-secondary" 
+                      size="sm" 
+                      onClick={() => handleLeadAction("call", lead)}
+                      style={{ 
+                        borderRadius: '4px',
+                        padding: '0.25rem 0.5rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.25rem',
+                        fontSize: '12px'
+                      }}
+                    >
+                      <FaPhone /> Call
+                    </Button>
+                    <Button 
+                      variant="outline-primary" 
+                      size="sm" 
+                      onClick={() => handleLeadAction("email", lead)}
+                      style={{ 
+                        borderRadius: '4px',
+                        padding: '0.25rem 0.5rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.25rem',
+                        fontSize: '12px'
+                      }}
+                    >
+                      <FaEnvelope /> Email
+                    </Button>
+                    <Button 
+                      variant="outline-dark" 
+                      size="sm" 
+                      onClick={() => handleLeadAction("sms", lead)}
+                      style={{ 
+                        borderRadius: '4px',
+                        padding: '0.25rem 0.5rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.25rem',
+                        fontSize: '12px'
+                      }}
+                    >
+                      <FaSms /> SMS
+                    </Button>
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <Button 
+                      variant="outline-secondary" 
+                      size="sm" 
+                      onClick={() => handleLeadAction("view", lead)}
+                      style={{ 
+                        borderRadius: '4px',
+                        padding: '0.25rem 0.5rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.25rem'
+                      }}
+                    >
+                      <FaEye />
+                    </Button>
+                    <Button 
+                      variant="outline-secondary" 
+                      size="sm" 
+                      onClick={() => handleLeadAction("edit", lead)}
+                      style={{ 
+                        borderRadius: '4px',
+                        padding: '0.25rem 0.5rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.25rem'
+                      }}
+                    >
+                      <FaEdit />
+                    </Button>
+                  </div>
                 </div>
-                <div>
-                  <div style={{ fontSize: '12px', color: '#6c757d', marginBottom: '0.25rem' }}>Source</div>
-                  <div style={{ fontSize: '14px' }}>Website</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: '12px', color: '#6c757d', marginBottom: '0.25rem' }}>Assigned</div>
-                  <div style={{ fontSize: '14px' }}>Sarah Johnson</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: '12px', color: '#6c757d', marginBottom: '0.25rem' }}>Next Action</div>
-                  <div style={{ fontSize: '14px' }}>Site Visit Scheduled</div>
-                </div>
-              </div>
-
-              <div style={{ 
-                backgroundColor: '#FFF3E0', 
-                padding: '0.75rem', 
-                borderRadius: '4px', 
-                marginBottom: '1rem'
-              }}>
-                <div style={{ fontWeight: '600', fontSize: '14px', marginBottom: '0.25rem' }}>
-                  Next Action: Site Visit Scheduled
-                </div>
-                <div style={{ fontSize: '14px' }}>
-                  Notes: Looking for custom waterfront home. Budget confirmed.
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <Button variant="outline-secondary" size="sm" style={{ 
-                    borderRadius: '4px',
-                    padding: '0.25rem 0.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.25rem',
-                    fontSize: '12px'
-                  }}>
-                    <FaPhone /> Call
-                  </Button>
-                  <Button variant="outline-primary" size="sm" style={{ 
-                    borderRadius: '4px',
-                    padding: '0.25rem 0.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.25rem',
-                    fontSize: '12px'
-                  }}>
-                    <FaEnvelope /> Email
-                  </Button>
-                  <Button variant="outline-dark" size="sm" style={{ 
-                    borderRadius: '4px',
-                    padding: '0.25rem 0.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.25rem',
-                    fontSize: '12px'
-                  }}>
-                    <FaSms /> SMS
-                  </Button>
-                </div>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <Button variant="outline-secondary" size="sm" style={{ 
-                    borderRadius: '4px',
-                    padding: '0.25rem 0.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.25rem'
-                  }}>
-                    <FaEye />
-                  </Button>
-                  <Button variant="outline-secondary" size="sm" style={{ 
-                    borderRadius: '4px',
-                    padding: '0.25rem 0.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.25rem'
-                  }}>
-                    <FaEdit />
-                  </Button>
-                </div>
-              </div>
-            </Card>
-          </Col>
+              </Card>
+            </Col>
+          ))}
         </Row>
       </Container>
 
@@ -569,148 +616,270 @@ const LeadManagement = () => {
             <FaChartLine style={{ color: '#1976D2' }} />
             AI Insights & Recommendations
           </h5>
-          <Button variant="link" style={{ 
-            color: '#6c757d', 
-            fontWeight: '600',
-            textDecoration: 'none',
-            fontSize: '14px'
-          }}>
+          <Button 
+            variant="link" 
+            onClick={handleViewAllInsights}
+            style={{ 
+              color: '#6c757d', 
+              fontWeight: '600',
+              textDecoration: 'none',
+              fontSize: '14px'
+            }}
+          >
             View All
           </Button>
         </div>
 
         <Row className="g-3">
-          <Col xs={12} md={6} lg={4}>
-            <Card style={{ 
-              backgroundColor: 'white', 
-              borderRadius: '8px', 
-              boxShadow: '0 2px 4px rgba(0,0,0,0.05)', 
-              padding: '1rem',
-              borderLeft: '4px solid #dc3545'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <div style={{ 
-                  width: '12px', 
-                  height: '12px', 
-                  borderRadius: '50%', 
-                  backgroundColor: '#dc3545',
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center'
-                }}></div>
-                <div style={{ fontSize: '12px', fontWeight: '600', color: '#dc3545' }}>Quality Risk</div>
-                <Badge bg="danger" style={{ 
-                  fontSize: '12px', 
-                  fontWeight: '600', 
-                  padding: '0.15rem 0.3rem',
-                  borderRadius: '4px'
-                }}>
-                  HIGH
-                </Badge>
-              </div>
-              <div style={{ fontSize: '14px', marginBottom: '0.5rem' }}>
-                Weather conditions may impact concrete
-              </div>
-              <Button variant="link" style={{ 
-                color: '#1976D2', 
-                fontWeight: '600',
-                textDecoration: 'none',
-                fontSize: '12px',
-                padding: '0',
-                marginTop: '0.25rem'
+          {insights.map((insight, index) => (
+            <Col xs={12} md={6} lg={4} key={index}>
+              <Card style={{ 
+                backgroundColor: 'white', 
+                borderRadius: '8px', 
+                boxShadow: '0 2px 4px rgba(0,0,0,0.05)', 
+                padding: '1rem',
+                borderLeft: `4px solid ${insight.status === 'HIGH' ? '#dc3545' : insight.status === 'MEDIUM' ? '#4caf50' : '#9c27b0'}`
               }}>
-                View Details
-              </Button>
-            </Card>
-          </Col>
-          <Col xs={12} md={6} lg={4}>
-            <Card style={{ 
-              backgroundColor: 'white', 
-              borderRadius: '8px', 
-              boxShadow: '0 2px 4px rgba(0,0,0,0.05)', 
-              padding: '1rem',
-              borderLeft: '4px solid #4caf50'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <div style={{ 
-                  width: '12px', 
-                  height: '12px', 
-                  borderRadius: '50%', 
-                  backgroundColor: '#4caf50',
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center'
-                }}></div>
-                <div style={{ fontSize: '12px', fontWeight: '600', color: '#4caf50' }}>Deposits</div>
-                <Badge bg="success" style={{ 
-                  fontSize: '12px', 
-                  fontWeight: '600', 
-                  padding: '0.15rem 0.3rem',
-                  borderRadius: '4px'
-                }}>
-                  MEDIUM
-                </Badge>
-              </div>
-              <div style={{ fontSize: '14px', marginBottom: '0.5rem' }}>
-                $245k in client deposits expected
-              </div>
-              <Button variant="link" style={{ 
-                color: '#1976D2', 
-                fontWeight: '600',
-                textDecoration: 'none',
-                fontSize: '12px',
-                padding: '0',
-                marginTop: '0.25rem'
-              }}>
-                Process
-              </Button>
-            </Card>
-          </Col>
-          <Col xs={12} md={6} lg={4}>
-            <Card style={{ 
-              backgroundColor: 'white', 
-              borderRadius: '8px', 
-              boxShadow: '0 2px 4px rgba(0,0,0,0.05)', 
-              padding: '1rem',
-              borderLeft: '4px solid #9c27b0'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <div style={{ 
-                  width: '12px', 
-                  height: '12px', 
-                  borderRadius: '50%', 
-                  backgroundColor: '#9c27b0',
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center'
-                }}></div>
-                <div style={{ fontSize: '12px', fontWeight: '600', color: '#9c27b0' }}>Documents</div>
-                <Badge bg="secondary" style={{ 
-                  fontSize: '12px', 
-                  fontWeight: '600', 
-                  padding: '0.15rem 0.3rem',
-                  borderRadius: '4px'
-                }}>
-                  NEW
-                </Badge>
-              </div>
-              <div style={{ fontSize: '14px', marginBottom: '0.5rem' }}>
-                Contract signatures require review
-              </div>
-              <Button variant="link" style={{ 
-                color: '#1976D2', 
-                fontWeight: '600',
-                textDecoration: 'none',
-                fontSize: '12px',
-                padding: '0',
-                marginTop: '0.25rem'
-              }}>
-                Review
-              </Button>
-            </Card>
-          </Col>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                  <div style={{ 
+                    width: '12px', 
+                    height: '12px', 
+                    borderRadius: '50%', 
+                    backgroundColor: insight.status === 'HIGH' ? '#dc3545' : insight.status === 'MEDIUM' ? '#4caf50' : '#9c27b0',
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center'
+                  }}></div>
+                  <div style={{ fontSize: '12px', fontWeight: '600', color: insight.status === 'HIGH' ? '#dc3545' : insight.status === 'MEDIUM' ? '#4caf50' : '#9c27b0' }}>{insight.title}</div>
+                  <Badge bg={insight.status === 'HIGH' ? 'danger' : insight.status === 'MEDIUM' ? 'success' : 'secondary'} style={{ 
+                    fontSize: '12px', 
+                    fontWeight: '600', 
+                    padding: '0.15rem 0.3rem',
+                    borderRadius: '4px'
+                  }}>
+                    {insight.status}
+                  </Badge>
+                </div>
+                <div style={{ fontSize: '14px', marginBottom: '0.5rem' }}>
+                  {insight.description}
+                </div>
+                <Button 
+                  variant="link" 
+                  onClick={() => handleInsightAction(insight)}
+                  style={{ 
+                    color: '#1976D2', 
+                    fontWeight: '600',
+                    textDecoration: 'none',
+                    fontSize: '12px',
+                    padding: '0',
+                    marginTop: '0.25rem'
+                  }}
+                >
+                  {insight.action}
+                </Button>
+              </Card>
+            </Col>
+          ))}
         </Row>
       </Container>
+
+      {/* Add Lead Modal */}
+      <Modal show={showAddLeadModal} onHide={() => setShowAddLeadModal(false)} centered size="lg">
+        <Modal.Header closeButton>
+          <Modal.Title>Add New Lead</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Form>
+            <Row className="mb-3">
+              <Col md={6}>
+                <Form.Group controlId="leadName">
+                  <Form.Label>Name</Form.Label>
+                  <Form.Control
+                    type="text"
+                    name="name"
+                    value={newLead.name}
+                    onChange={handleLeadFormChange}
+                    placeholder="Enter lead name"
+                  />
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group controlId="leadEmail">
+                  <Form.Label>Email</Form.Label>
+                  <Form.Control
+                    type="email"
+                    name="email"
+                    value={newLead.email}
+                    onChange={handleLeadFormChange}
+                    placeholder="Enter email address"
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+            <Row className="mb-3">
+              <Col md={6}>
+                <Form.Group controlId="leadPhone">
+                  <Form.Label>Phone</Form.Label>
+                  <Form.Control
+                    type="text"
+                    name="phone"
+                    value={newLead.phone}
+                    onChange={handleLeadFormChange}
+                    placeholder="Enter phone number"
+                  />
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group controlId="leadValue">
+                  <Form.Label>Estimated Value</Form.Label>
+                  <Form.Control
+                    type="text"
+                    name="estimatedValue"
+                    value={newLead.estimatedValue}
+                    onChange={handleLeadFormChange}
+                    placeholder="Enter estimated value"
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+            <Row className="mb-3">
+              <Col md={6}>
+                <Form.Group controlId="leadSource">
+                  <Form.Label>Source</Form.Label>
+                  <Form.Control
+                    type="text"
+                    name="source"
+                    value={newLead.source}
+                    onChange={handleLeadFormChange}
+                    placeholder="Enter lead source"
+                  />
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group controlId="leadAssigned">
+                  <Form.Label>Assigned To</Form.Label>
+                  <Form.Control
+                    type="text"
+                    name="assignedTo"
+                    value={newLead.assignedTo}
+                    onChange={handleLeadFormChange}
+                    placeholder="Enter assigned person"
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+            <Row className="mb-3">
+              <Col md={12}>
+                <Form.Group controlId="leadNextAction">
+                  <Form.Label>Next Action</Form.Label>
+                  <Form.Control
+                    type="text"
+                    name="nextAction"
+                    value={newLead.nextAction}
+                    onChange={handleLeadFormChange}
+                    placeholder="Enter next action"
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+            <Form.Group className="mb-3" controlId="leadNotes">
+              <Form.Label>Notes</Form.Label>
+              <Form.Control
+                as="textarea"
+                rows={3}
+                name="notes"
+                value={newLead.notes}
+                onChange={handleLeadFormChange}
+                placeholder="Enter notes"
+              />
+            </Form.Group>
+          </Form>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowAddLeadModal(false)}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={handleSaveLead}>
+            Save Lead
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* Lead Details Modal */}
+      <Modal show={showLeadDetailsModal} onHide={() => setShowLeadDetailsModal(false)} centered size="lg">
+        <Modal.Header closeButton>
+          <Modal.Title>Lead Details</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {selectedLead && (
+            <>
+              <Row className="mb-3">
+                <Col md={6}>
+                  <p><strong>Name:</strong> {selectedLead.name}</p>
+                  <p><strong>Email:</strong> {selectedLead.email}</p>
+                  <p><strong>Phone:</strong> {selectedLead.phone}</p>
+                </Col>
+                <Col md={6}>
+                  <p><strong>Estimated Value:</strong> {selectedLead.estimatedValue}</p>
+                  <p><strong>Source:</strong> {selectedLead.source}</p>
+                  <p><strong>Assigned To:</strong> {selectedLead.assignedTo}</p>
+                </Col>
+              </Row>
+              <Row className="mb-3">
+                <Col md={12}>
+                  <p><strong>Next Action:</strong> {selectedLead.nextAction}</p>
+                  <p><strong>Notes:</strong> {selectedLead.notes}</p>
+                </Col>
+              </Row>
+              <Row className="mb-3">
+                <Col md={6}>
+                  <p><strong>Status:</strong> <Badge bg="warning">{selectedLead.status}</Badge></p>
+                </Col>
+                <Col md={6}>
+                  <p><strong>Stage:</strong> <Badge bg="light" style={{color: '#673AB7', border: '1px solid #673AB7'}}>{selectedLead.stage}</Badge></p>
+                </Col>
+              </Row>
+            </>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowLeadDetailsModal(false)}>
+            Close
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* Insight Details Modal */}
+      <Modal show={showInsightModal} onHide={() => setShowInsightModal(false)} centered size="lg">
+        <Modal.Header closeButton>
+          <Modal.Title>{selectedInsight?.title}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {selectedInsight && (
+            <>
+              <div className="mb-3">
+                <Badge bg={selectedInsight.status === 'HIGH' ? 'danger' : selectedInsight.status === 'MEDIUM' ? 'success' : 'secondary'}>
+                  {selectedInsight.status}
+                </Badge>
+              </div>
+              <p>{selectedInsight.description}</p>
+              <hr />
+              <p>{selectedInsight.details}</p>
+            </>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowInsightModal(false)}>
+            Close
+          </Button>
+          <Button variant="primary" onClick={() => {
+            handleShowNotification(`Action taken: ${selectedInsight?.action}`);
+            setShowInsightModal(false);
+          }}>
+            Take Action
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </div>
   );
 };

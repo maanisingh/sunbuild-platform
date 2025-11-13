@@ -586,6 +586,21 @@ const AddProjectModal = ({ show, onHide }) => {
                   placeholderText="Select date"
                   popperPlacement="bottom-start"
                   style={{ border: '1px solid #dc3545' }}
+                  popperModifiers={[
+                    {
+                      name: 'preventOverflow',
+                      enabled: true,
+                      options: {
+                        altAxis: false,
+                        altBoundary: true,
+                        tether: true,
+                        tetherOffset: 1,
+                      },
+                    },
+                  ]}
+                  popperContainer={({ children }) => (
+                    <div style={{ zIndex: 9999, position: 'relative' }}>{children}</div>
+                  )}
                 />
               </Form.Group>
             </Col>
@@ -657,7 +672,7 @@ const AddProjectModal = ({ show, onHide }) => {
                 variant="warning"
                 className="fw-bold"
                 onClick={handleAddBuilder}
-                style={{ background: '#fffde7', color: '#000', border: '1px solid #ffeb3b',  opacity: "0.5" }}
+                style={{ background: '#fffde7', color: '#000', border: '1px solid #ffeb3b', opacity: "0.5" }}
               >
                 Add
               </Button>

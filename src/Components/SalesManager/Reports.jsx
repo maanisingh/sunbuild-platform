@@ -1,10 +1,154 @@
-import React from 'react';
-import { Container, Row, Col, Card, Badge } from 'react-bootstrap';
-import { FaUsers, FaFileAlt, FaRocket, FaMoneyBillWave, FaCheck, FaChartLine, FaPlay, FaExclamationTriangle, FaFolder, FaMoneyBill } from 'react-icons/fa';
+import React, { useState } from 'react';
+import { Container, Row, Col, Card, Badge, Modal, Form, Alert, Button } from 'react-bootstrap';
+import { FaUsers, FaFileAlt, FaRocket, FaMoneyBillWave, FaCheck, FaChartLine, FaPlay, FaExclamationTriangle, FaFolder, FaMoneyBill, FaTimes, FaDownload, FaEye, FaPhone, FaEnvelope } from 'react-icons/fa';
 
 const Reports = () => {
+  // State management
+  const [showModal, setShowModal] = useState(false);
+  const [modalType, setModalType] = useState('');
+  const [modalData, setModalData] = useState(null);
+  const [notification, setNotification] = useState({ show: false, message: '', variant: 'success' });
+  const [selectedMetric, setSelectedMetric] = useState(null);
+  const [selectedInsight, setSelectedInsight] = useState(null);
+  const [showHeaderDropdown, setShowHeaderDropdown] = useState(false);
+
+  // Utility functions
+  const showNotification = (message, variant = 'success') => {
+    setNotification({ show: true, message, variant });
+    setTimeout(() => setNotification(prev => ({ ...prev, show: false })), 3000);
+  };
+
+  const openModal = (type, data = null) => {
+    setModalType(type);
+    setModalData(data);
+    setShowModal(true);
+  };
+
+  const closeModal = () => {
+    setShowModal(false);
+    setModalType('');
+    setModalData(null);
+  };
+
+  // Event handlers
+  const handleMetricClick = (metric) => {
+    setSelectedMetric(metric);
+    openModal('metric', metric);
+    showNotification(`Opening details for ${metric.title}`);
+  };
+
+  const handleInsightClick = (insight) => {
+    setSelectedInsight(insight);
+    openModal('insight', insight);
+    showNotification(`Opening details for ${insight.label}`);
+  };
+
+  const handleViewAllInsights = () => {
+    showNotification('Opening all insights...');
+  };
+
+  const handleHeaderDropdown = () => {
+    setShowHeaderDropdown(!showHeaderDropdown);
+  };
+
+  const handleExportReport = (reportType) => {
+    showNotification(`Exporting ${reportType} report...`);
+  };
+
+  const handleViewFullReport = () => {
+    showNotification('Opening full sales performance report...');
+  };
+
+  const handleLeadSourceClick = (source) => {
+    showNotification(`Viewing details for ${source} leads`);
+  };
+
+  // Modal content renderer
+  const renderModalContent = () => {
+    switch(modalType) {
+      case 'metric':
+        return (
+          <>
+            <Modal.Header closeButton>
+              <Modal.Title>{modalData?.title} Details</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              <div className="mb-3">
+                <h5>Current Value: {modalData?.value}</h5>
+                <p>Growth: <span style={{ color: '#4CAF50' }}>{modalData?.growth}</span></p>
+                <p>Trend: <span style={{ color: '#4CAF50' }}>{modalData?.trend}</span></p>
+              </div>
+              <div className="d-flex gap-2">
+                <Button variant="primary" onClick={() => handleViewFullReport()}>
+                  <FaEye className="me-1" /> View Full Report
+                </Button>
+                <Button variant="outline-secondary" onClick={() => handleExportReport(modalData?.title)}>
+                  <FaDownload className="me-1" /> Export Data
+                </Button>
+              </div>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={closeModal}>Close</Button>
+            </Modal.Footer>
+          </>
+        );
+      
+      case 'insight':
+        return (
+          <>
+            <Modal.Header closeButton>
+              <Modal.Title>{modalData?.label}</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              <div className="mb-3">
+                <Badge bg={modalData?.badgeColor} className="mb-2">{modalData?.badge}</Badge>
+                <p>{modalData?.description}</p>
+                <hr />
+                <h6>Recommendations:</h6>
+                <ul>
+                  {modalData?.recommendations?.map((rec, index) => (
+                    <li key={index}>{rec}</li>
+                  )) || <li>No specific recommendations available</li>}
+                </ul>
+              </div>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={closeModal}>Close</Button>
+              <Button variant="primary" onClick={() => {
+                showNotification(`Taking action: ${modalData?.action}`);
+                closeModal();
+              }}>
+                {modalData?.action}
+              </Button>
+            </Modal.Footer>
+          </>
+        );
+      
+      default:
+        return null;
+    }
+  };
+
   return (
     <Container fluid style={{ padding: '20px', fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>
+      {/* Notification */}
+      {notification.show && (
+        <Alert 
+          variant={notification.variant} 
+          className="position-fixed" 
+          style={{ 
+            top: '20px', 
+            right: '20px', 
+            zIndex: 1000, 
+            minWidth: '300px' 
+          }}
+          onClose={() => setNotification(prev => ({ ...prev, show: false }))}
+          dismissible
+        >
+          {notification.message}
+        </Alert>
+      )}
+
       {/* Header */}
       <div style={{
         backgroundColor: '#FFF8E1',
@@ -31,18 +175,37 @@ const Reports = () => {
           </div>
           <span style={{ fontWeight: '600', color: '#333' }}>Sales Management</span>
         </div>
-        <div style={{
-          backgroundColor: '#F5F5F5',
-          borderRadius: '4px',
-          width: '24px',
-          height: '24px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center'
-        }}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#666" strokeWidth="2">
-            <path d="M6 9l6 6 6-6" />
-          </svg>
+        <div style={{ position: 'relative' }}>
+          <div style={{
+            backgroundColor: '#F5F5F5',
+            borderRadius: '4px',
+            width: '24px',
+            height: '24px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer'
+          }} onClick={handleHeaderDropdown}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#666" strokeWidth="2">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </div>
+          {showHeaderDropdown && (
+            <div style={{
+              position: 'absolute',
+              top: '30px',
+              right: '0',
+              backgroundColor: 'white',
+              borderRadius: '4px',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+              zIndex: 100,
+              minWidth: '150px'
+            }}>
+              <div style={{ padding: '8px 12px', cursor: 'pointer', fontSize: '14px' }} onClick={() => showNotification("Opening profile...")}>Profile</div>
+              <div style={{ padding: '8px 12px', cursor: 'pointer', fontSize: '14px' }} onClick={() => showNotification("Opening settings...")}>Settings</div>
+              <div style={{ padding: '8px 12px', cursor: 'pointer', fontSize: '14px' }} onClick={() => showNotification("Logging out...")}>Logout</div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -62,8 +225,9 @@ const Reports = () => {
               borderRadius: '12px',
               boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
               padding: '15px',
-              backgroundColor: '#FAFAFA'
-            }}>
+              backgroundColor: '#FAFAFA',
+              cursor: 'pointer'
+            }} onClick={() => handleMetricClick(item)}>
               <div style={{ display: 'flex', alignItems: 'center', marginBottom: '8px' }}>
                 <div style={{
                   backgroundColor: '#F5F5F5',
@@ -100,12 +264,17 @@ const Reports = () => {
             padding: '20px',
             height: '100%'
           }}>
-            <h5 style={{ 
-              fontWeight: '600', 
-              color: '#333', 
-              marginBottom: '15px',
-              fontSize: '14px'
-            }}>Sales Performance</h5>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
+              <h5 style={{ 
+                fontWeight: '600', 
+                color: '#333', 
+                marginBottom: '0',
+                fontSize: '14px'
+              }}>Sales Performance</h5>
+              <Button variant="outline-secondary" size="sm" onClick={() => handleExportReport('Sales Performance')}>
+                <FaDownload className="me-1" /> Export
+              </Button>
+            </div>
             
             {/* Last Month Sales */}
             <div style={{ marginBottom: '20px' }}>
@@ -212,12 +381,17 @@ const Reports = () => {
             padding: '20px',
             height: '100%'
           }}>
-            <h5 style={{ 
-              fontWeight: '600', 
-              color: '#333', 
-              marginBottom: '15px',
-              fontSize: '14px'
-            }}>Lead Source</h5>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
+              <h5 style={{ 
+                fontWeight: '600', 
+                color: '#333', 
+                marginBottom: '0',
+                fontSize: '14px'
+              }}>Lead Source</h5>
+              <Button variant="outline-secondary" size="sm" onClick={() => handleExportReport('Lead Source')}>
+                <FaDownload className="me-1" /> Export
+              </Button>
+            </div>
             
             <div style={{ 
               position: 'relative', 
@@ -241,6 +415,8 @@ const Reports = () => {
                   <path 
                     d="M100,100 L100,0 A100,100 0 0,1 186.6,50 Z" 
                     fill="#FF5722"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => handleLeadSourceClick('Website')}
                   />
                   <text x="143" y="75" textAnchor="middle" fill="white" fontSize="12" fontWeight="600">
                     Website<br/>12.4%
@@ -250,6 +426,8 @@ const Reports = () => {
                   <path 
                     d="M100,100 L186.6,50 A100,100 0 0,1 186.6,150 Z" 
                     fill="#FF9800"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => handleLeadSourceClick('Referrals')}
                   />
                   <text x="143" y="125" textAnchor="middle" fill="white" fontSize="12" fontWeight="600">
                     Referrals<br/>12.4%
@@ -259,6 +437,8 @@ const Reports = () => {
                   <path 
                     d="M100,100 L186.6,150 A100,100 0 0,1 100,200 Z" 
                     fill="#9C27B0"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => handleLeadSourceClick('Trade shows')}
                   />
                   <text x="100" y="175" textAnchor="middle" fill="white" fontSize="12" fontWeight="600">
                     Trade shows<br/>0% detected
@@ -268,6 +448,8 @@ const Reports = () => {
                   <path 
                     d="M100,100 L100,200 A100,100 0 0,1 13.4,150 Z" 
                     fill="#2196F3"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => handleLeadSourceClick('Social media')}
                   />
                   <text x="57" y="125" textAnchor="middle" fill="white" fontSize="12" fontWeight="600">
                     Social media<br/>3.1%
@@ -277,6 +459,8 @@ const Reports = () => {
                   <path 
                     d="M100,100 L13.4,150 A100,100 0 0,1 13.4,50 Z" 
                     fill="#E0E0E0"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => handleLeadSourceClick('Other')}
                   />
                   <text x="57" y="75" textAnchor="middle" fill="black" fontSize="12" fontWeight="600">
                     Other<br/>0.8%
@@ -308,7 +492,7 @@ const Reports = () => {
             <FaPlay size={16} color="#607D8B" />
             AI Insights & Recommendations
           </h5>
-          <span style={{ fontSize: '12px', color: '#64B5F6', cursor: 'pointer' }}>View All</span>
+          <span style={{ fontSize: '12px', color: '#64B5F6', cursor: 'pointer' }} onClick={handleViewAllInsights}>View All</span>
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
@@ -320,7 +504,8 @@ const Reports = () => {
               description: "Weather conditions may impact concrete",
               action: "View Details",
               bgColor: "#FFEBEE",
-              badgeColor: "#FF5722"
+              badgeColor: "#FF5722",
+              recommendations: ["Check weather forecast daily", "Prepare protective coverings", "Schedule backup concrete delivery"]
             },
             {
               icon: <FaMoneyBill size={14} color="#4CAF50" />,
@@ -329,7 +514,8 @@ const Reports = () => {
               description: "$240k in client deposits expected",
               action: "Process",
               bgColor: "#E8F5E9",
-              badgeColor: "#4CAF50"
+              badgeColor: "#4CAF50",
+              recommendations: ["Verify bank account information", "Send deposit reminders", "Update project budgets"]
             },
             {
               icon: <FaFolder size={14} color="#607D8B" />,
@@ -338,7 +524,8 @@ const Reports = () => {
               description: "3 permit applications require",
               action: "Review",
               bgColor: "#E3F2FD",
-              badgeColor: "#607D8B"
+              badgeColor: "#607D8B",
+              recommendations: ["Check application completeness", "Verify all signatures", "Schedule submission"]
             }
           ].map((insight, index) => (
             <div key={index} style={{
@@ -349,8 +536,9 @@ const Reports = () => {
               alignItems: 'center',
               gap: '8px',
               minWidth: '250px',
-              flex: '1 1 auto'
-            }}>
+              flex: '1 1 auto',
+              cursor: 'pointer'
+            }} onClick={() => handleInsightClick(insight)}>
               <div style={{
                 backgroundColor: 'white',
                 borderRadius: '50%',
@@ -379,7 +567,7 @@ const Reports = () => {
                   </Badge>
                 </div>
                 <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px' }}>{insight.description}</div>
-                <span style={{ fontSize: '11px', color: '#64B5F6', textDecoration: 'underline', fontWeight: '500', cursor: 'pointer' }}>
+                <span style={{ fontSize: '11px', color: '#64B5F6', textDecoration: 'underline', fontWeight: '500' }}>
                   {insight.action}
                 </span>
               </div>
@@ -387,6 +575,11 @@ const Reports = () => {
           ))}
         </div>
       </div>
+
+      {/* Universal Modal */}
+      <Modal show={showModal} onHide={closeModal} centered>
+        {renderModalContent()}
+      </Modal>
     </Container>
   );
 };

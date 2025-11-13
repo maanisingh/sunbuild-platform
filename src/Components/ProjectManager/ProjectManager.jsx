@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { Container, Row, Col, Card, Button, Badge, Modal, Form, Dropdown } from 'react-bootstrap';
 import './ProjectManager.css'; 
 
-// --- Mock Data: Old and Initial New Data ---
+// --- Mock Data ---
 const mockTasks = [
     { id: 1, title: "Review electrical plans for Phase 2", project: "South Shore Estates", assigned: "Mike Chen", due: "15/01/2024", priority: "High", status: "In Progress" },
     { id: 2, title: "Schedule concrete pour for foundation", project: "Lakefront Custom", assigned: "Jane Doe", due: "20/12/2023", priority: "Urgent", status: "Open" },
@@ -26,10 +27,7 @@ const initialMockGanttData = [
     { title: "Visual Design", status: "Not Started", assigned: "Sophie Kim", color: "#f44336", dot: '•' },
 ];
 
-
-// --- Helper Functions and Components ---
-
-// Function to convert hex color to RGB (used for clear icon background)
+// --- Helper Functions ---
 const hexToRgb = (hex) => {
     const bigint = parseInt(hex.slice(1), 16);
     const r = (bigint >> 16) & 255;
@@ -38,12 +36,11 @@ const hexToRgb = (hex) => {
     return `${r}, ${g}, ${b}`;
 };
 
+// --- Components ---
+
 const StatCard = ({ icon, label, value, iconColor }) => {
-    // Background set using rgba(..., 0.1) for faint background, ensuring clear icon
     const rgb = iconColor.startsWith('#') ? hexToRgb(iconColor) : iconColor;
-    const iconContainerStyle = { 
-        backgroundColor: `rgba(${rgb}, 0.1)` 
-    }; 
+    const iconContainerStyle = { backgroundColor: `rgba(${rgb}, 0.1)` }; 
     const iconStyle = { color: iconColor }; 
 
     return (
@@ -59,16 +56,27 @@ const StatCard = ({ icon, label, value, iconColor }) => {
     );
 };
 
-
 // 1. Left Section: Task Management
 const TaskManagement = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [filterProject, setFilterProject] = useState('All Projects');
+    const [showAddTaskModal, setShowAddTaskModal] = useState(false);
+    const [showFilterModal, setShowFilterModal] = useState(false);
+    const [taskFormData, setTaskFormData] = useState({
+        title: '', project: '', assigned: '', due: '', priority: 'Medium', status: 'Open'
+    });
+    const [filterOptions, setFilterOptions] = useState({
+        priority: 'All',
+        status: 'All',
+        dateRange: 'All'
+    });
     
     const filteredTasks = mockTasks.filter(task => {
         const matchesSearch = task.title.toLowerCase().includes(searchTerm.toLowerCase());
         const matchesProject = filterProject === 'All Projects' || task.project === filterProject;
-        return matchesSearch && matchesProject;
+        const matchesPriority = filterOptions.priority === 'All' || task.priority === filterOptions.priority;
+        const matchesStatus = filterOptions.status === 'All' || task.status === filterOptions.status;
+        return matchesSearch && matchesProject && matchesPriority && matchesStatus;
     });
 
     const projectOptions = ['All Projects', ...new Set(mockTasks.map(t => t.project))];
@@ -89,44 +97,72 @@ const TaskManagement = () => {
         }
     };
     
-    const handleAddTask = () => {
-        alert("Add Task function is ready!");
+    const handleAddTask = () => setShowAddTaskModal(true);
+    const handleFilter = () => setShowFilterModal(true);
+    
+    const handleTaskFormChange = (e) => {
+        const { name, value } = e.target;
+        setTaskFormData({ ...taskFormData, [name]: value });
+    };
+    
+    const handleSubmitTask = () => {
+        if (taskFormData.title.trim() === '') {
+            alert('Task title is required');
+            return;
+        } 
+        
+        mockTasks.push({ id: mockTasks.length + 1, ...taskFormData });
+        alert('Task added successfully!');
+        setShowAddTaskModal(false);
+        setTaskFormData({ title: '', project: '', assigned: '', due: '', priority: 'Medium', status: 'Open' });
     };
 
+    const handleFilterChange = (field, value) => {
+        setFilterOptions(prev => ({ ...prev, [field]: value }));
+    };
 
     return (
         <div className="task-management-panel panel">
             <h2 className="panel-title">Task Management</h2>
             
-            {/* Search Bar */}
             <div className="search-box">
-                <input 
-                    type="text" 
-                    placeholder="Search Tasks..." 
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                />
+                <input type="text" placeholder="Search Tasks..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                 <span className="search-icon">🔍</span>
             </div>
             
-            {/* Filter and Add Task Buttons */}
             <div className="action-row">
-                <button className="filter-button">
-                    <span className="filter-icon">▼</span> Filter
-                </button>
-                <select 
-                    className="project-select"
-                    value={filterProject}
-                    onChange={(e) => setFilterProject(e.target.value)}
-                >
+                <Dropdown>
+                    <Dropdown.Toggle variant="outline-secondary" id="filter-dropdown" className="filter-button">
+                        <span className="filter-icon">▼</span> Filter
+                    </Dropdown.Toggle>
+                    <Dropdown.Menu>
+                        <Dropdown.Header>Priority</Dropdown.Header>
+                        <Dropdown.Item onClick={() => handleFilterChange('priority', 'All')}>All</Dropdown.Item>
+                        <Dropdown.Item onClick={() => handleFilterChange('priority', 'High')}>High</Dropdown.Item>
+                        <Dropdown.Item onClick={() => handleFilterChange('priority', 'Medium')}>Medium</Dropdown.Item>
+                        <Dropdown.Item onClick={() => handleFilterChange('priority', 'Low')}>Low</Dropdown.Item>
+                        <Dropdown.Item onClick={() => handleFilterChange('priority', 'Urgent')}>Urgent</Dropdown.Item>
+                        
+                        <Dropdown.Header>Status</Dropdown.Header>
+                        <Dropdown.Item onClick={() => handleFilterChange('status', 'All')}>All</Dropdown.Item>
+                        <Dropdown.Item onClick={() => handleFilterChange('status', 'Open')}>Open</Dropdown.Item>
+                        <Dropdown.Item onClick={() => handleFilterChange('status', 'In Progress')}>In Progress</Dropdown.Item>
+                        <Dropdown.Item onClick={() => handleFilterChange('status', 'Completed')}>Completed</Dropdown.Item>
+                        
+                        <Dropdown.Header>Date Range</Dropdown.Header>
+                        <Dropdown.Item onClick={() => handleFilterChange('dateRange', 'All')}>All</Dropdown.Item>
+                        <Dropdown.Item onClick={() => handleFilterChange('dateRange', 'Today')}>Today</Dropdown.Item>
+                        <Dropdown.Item onClick={() => handleFilterChange('dateRange', 'This Week')}>This Week</Dropdown.Item>
+                        <Dropdown.Item onClick={() => handleFilterChange('dateRange', 'This Month')}>This Month</Dropdown.Item>
+                    </Dropdown.Menu>
+                </Dropdown>
+                
+                <select className="project-select" value={filterProject} onChange={(e) => setFilterProject(e.target.value)}>
                     {projectOptions.map(p => <option key={p} value={p}>{p}</option>)}
                 </select>
-                <button className="add-task-button" onClick={handleAddTask}>
-                    + Add Task
-                </button>
+                <button className="add-task-button" onClick={handleAddTask}>+ Add Task</button>
             </div>
 
-            {/* Task List Items */}
             <div className="task-list">
                 {filteredTasks.length > 0 ? (
                     filteredTasks.map(task => (
@@ -149,6 +185,53 @@ const TaskManagement = () => {
                     <p className="no-tasks">No tasks found for "{searchTerm}" in {filterProject}.</p>
                 )}
             </div>
+
+            <Modal show={showAddTaskModal} onHide={() => setShowAddTaskModal(false)} centered>
+                <Modal.Header closeButton><Modal.Title>Add New Task</Modal.Title></Modal.Header>
+                <Modal.Body>
+                    <Form>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Task Title</Form.Label>
+                            <Form.Control type="text" name="title" value={taskFormData.title} onChange={handleTaskFormChange} placeholder="Enter task title" />
+                        </Form.Group>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Project</Form.Label>
+                            <Form.Control type="text" name="project" value={taskFormData.project} onChange={handleTaskFormChange} placeholder="Enter project name" />
+                        </Form.Group>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Assigned To</Form.Label>
+                            <Form.Control type="text" name="assigned" value={taskFormData.assigned} onChange={handleTaskFormChange} placeholder="Enter assignee name" />
+                        </Form.Group>
+                        <Row className="mb-3">
+                            <Col>
+                                <Form.Label>Due Date</Form.Label>
+                                <Form.Control type="date" name="due" value={taskFormData.due} onChange={handleTaskFormChange} />
+                            </Col>
+                            <Col>
+                                <Form.Label>Priority</Form.Label>
+                                <Form.Select name="priority" value={taskFormData.priority} onChange={handleTaskFormChange}>
+                                    <option value="Low">Low</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="High">High</option>
+                                    <option value="Urgent">Urgent</option>
+                                </Form.Select>
+                            </Col>
+                        </Row>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Status</Form.Label>
+                            <Form.Select name="status" value={taskFormData.status} onChange={handleTaskFormChange}>
+                                <option value="Open">Open</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Completed">Completed</option>
+                            </Form.Select>
+                        </Form.Group>
+                    </Form>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setShowAddTaskModal(false)}>Cancel</Button>
+                    <Button variant="primary" onClick={handleSubmitTask}>Add Task</Button>
+                </Modal.Footer>
+            </Modal>
         </div>
     );
 };
@@ -156,16 +239,32 @@ const TaskManagement = () => {
 // 2. Middle Section: To Do List
 const ToDoList = () => {
     const [activeTab, setActiveTab] = useState('Today'); 
+    const [showAddTodoModal, setShowAddTodoModal] = useState(false);
+    const [todoFormData, setTodoFormData] = useState({ title: '', project: '', time: '', priority: 'HIGH' });
 
-    const handleTabClick = (tab) => {
-        setActiveTab(tab);
-        console.log(`Switched to tab: ${tab}`);
+    const handleTabClick = (tab) => setActiveTab(tab);
+    const handleAddNew = () => setShowAddTodoModal(true);
+    const handleTodoFormChange = (e) => {
+        const { name, value } = e.target;
+        setTodoFormData({ ...todoFormData, [name]: value });
     };
     
-    const handleAddNew = () => {
-        alert("Add New To Do Item function is ready!");
+    const handleSubmitTodo = () => {
+        if (todoFormData.title.trim() === '') {
+            alert('To-Do title is required');
+            return;
+        }
+        
+        mockToDos.push({
+            id: mockToDos.length + 1,
+            icon: todoFormData.priority === 'HIGH' ? '🚨' : todoFormData.priority === 'MED' ? '🤝' : '👷',
+            ...todoFormData
+        });
+        
+        alert('To-Do item added successfully!');
+        setShowAddTodoModal(false);
+        setTodoFormData({ title: '', project: '', time: '', priority: 'HIGH' });
     };
-
 
     return (
         <div className="todo-list-panel panel">
@@ -173,36 +272,21 @@ const ToDoList = () => {
                 <h2 className="panel-title">To Do List</h2>
                 <div className="todo-actions">
                     <span className="view-all">View All</span>
-                    <button className="add-new-button" onClick={handleAddNew}>
-                        Add New
-                    </button>
+                    <button className="add-new-button" onClick={handleAddNew}>Add New</button>
                 </div>
             </div>
             <p className="critical-tasks-text">Critical tasks requiring attention</p>
             
-            {/* Search Bar */}
             <div className="search-box small-search">
                 <input type="text" placeholder="Search" />
                 <span className="search-icon">🔍</span>
             </div>
 
-            {/* Today/Week Tabs */}
             <div className="time-tabs">
-                <button 
-                    className={`tab ${activeTab === 'Today' ? 'active-tab' : ''}`}
-                    onClick={() => handleTabClick('Today')}
-                >
-                    Today
-                </button>
-                <button 
-                    className={`tab ${activeTab === 'Week' ? 'active-tab' : ''}`}
-                    onClick={() => handleTabClick('Week')}
-                >
-                    Week
-                </button>
+                <button className={`tab ${activeTab === 'Today' ? 'active-tab' : ''}`} onClick={() => handleTabClick('Today')}>Today</button>
+                <button className={`tab ${activeTab === 'Week' ? 'active-tab' : ''}`} onClick={() => handleTabClick('Week')}>Week</button>
             </div>
 
-            {/* To-Do Items */}
             <div className="todo-list">
                 {mockToDos.map(todo => (
                     <div key={todo.id} className="todo-item">
@@ -218,43 +302,62 @@ const ToDoList = () => {
                     </div>
                 ))}
             </div>
+
+            <Modal show={showAddTodoModal} onHide={() => setShowAddTodoModal(false)} centered>
+                <Modal.Header closeButton><Modal.Title>Add New To-Do Item</Modal.Title></Modal.Header>
+                <Modal.Body>
+                    <Form>
+                        <Form.Group className="mb-3">
+                            <Form.Label>To-Do Title</Form.Label>
+                            <Form.Control type="text" name="title" value={todoFormData.title} onChange={handleTodoFormChange} placeholder="Enter to-do title" />
+                        </Form.Group>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Project</Form.Label>
+                            <Form.Control type="text" name="project" value={todoFormData.project} onChange={handleTodoFormChange} placeholder="Enter project name" />
+                        </Form.Group>
+                        <Row className="mb-3">
+                            <Col>
+                                <Form.Label>Time</Form.Label>
+                                <Form.Control type="time" name="time" value={todoFormData.time} onChange={handleTodoFormChange} />
+                            </Col>
+                            <Col>
+                                <Form.Label>Priority</Form.Label>
+                                <Form.Select name="priority" value={todoFormData.priority} onChange={handleTodoFormChange}>
+                                    <option value="LOW">Low</option>
+                                    <option value="MED">Medium</option>
+                                    <option value="HIGH">High</option>
+                                </Form.Select>
+                            </Col>
+                        </Row>
+                    </Form>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setShowAddTodoModal(false)}>Cancel</Button>
+                    <Button variant="primary" onClick={handleSubmitTodo}>Add To-Do</Button>
+                </Modal.Footer>
+            </Modal>
         </div>
     );
 };
 
 // 3. Right Section: Calendar/Schedule
 const CalendarWidget = () => {
-    // Current Date Logic
     const today = new Date();
     const [currentDate, setCurrentDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1)); 
 
-    const isToday = (year, month, day) => {
-        return (
-            year === today.getFullYear() &&
-            month === today.getMonth() &&
-            day === today.getDate()
-        );
-    };
+    const isToday = (year, month, day) => (
+        year === today.getFullYear() && month === today.getMonth() && day === today.getDate()
+    );
 
-    const handlePrevMonth = () => {
-        setCurrentDate(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
-    };
-
-    const handleNextMonth = () => {
-        setCurrentDate(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
-    };
-
-    const formatMonthYear = (date) => {
-        return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-    };
+    const handlePrevMonth = () => setCurrentDate(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
+    const handleNextMonth = () => setCurrentDate(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
+    const formatMonthYear = (date) => date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
     const generateCalendarDays = (date) => {
         const year = date.getFullYear();
         const month = date.getMonth();
-        
         const firstDayOfMonth = new Date(year, month, 1).getDay(); 
         const daysInMonth = new Date(year, month + 1, 0).getDate();
-
         const totalSlots = 35; 
         const days = [];
 
@@ -295,10 +398,7 @@ const CalendarWidget = () => {
                 {days.map((day, index) => (
                     <div 
                         key={index} 
-                        className={`day-number 
-                            ${day.isHighlight ? 'highlight-day' : ''} 
-                            ${day.isCurrentMonth ? '' : 'outside-month'}`
-                        }
+                        className={`day-number ${day.isHighlight ? 'highlight-day' : ''} ${day.isCurrentMonth ? '' : 'outside-month'}`}
                     >
                         {day.day}
                     </div>
@@ -308,41 +408,35 @@ const CalendarWidget = () => {
     );
 };
 
-
 // 4. New Section: Gantt Chart Widget
 const GanttChartWidget = () => {
     const [activeView, setActiveView] = useState('Day');
-    // Gantt Task Data को State में बदलें ताकि वह अपडेट हो सके
     const [ganttTasks, setGanttTasks] = useState(initialMockGanttData); 
 
-    // Functionality: Add Task to Gantt Chart
     const handleAddTask = () => {
-        const taskTitle = prompt("Please Add a Naw Task:");
+        const taskTitle = prompt("Please Add a New Task:");
         
         if (taskTitle && taskTitle.trim() !== "") {
             const newTask = {
                 title: taskTitle.trim(),
                 status: "New Task • 1 day",
                 assigned: "Unassigned",
-                color: "#ffc107", // Yellow color for new tasks
+                color: "#ffc107",
                 dot: '•'
             };
 
-            // State को अपडेट करें, नए टास्क को लिस्ट के अंत में जोड़ें
             setGanttTasks(prevTasks => [...prevTasks, newTask]);
-            alert(`टास्क '${taskTitle.trim()}' सफलतापूर्वक जोड़ दिया गया है।`);
+            alert(`Task '${taskTitle.trim()}' added successfully.`);
         } else if (taskTitle !== null) {
-            alert("टास्क का नाम खाली नहीं हो सकता।");
+            alert("Task name cannot be empty.");
         }
     };
 
     const getGanttBarStyle = (index, color) => {
-        // Simplified positioning logic to mimic the image
         let left, width;
         const totalInitial = initialMockGanttData.length;
         
         if (index < totalInitial) {
-            // Positions for initial mock data
             switch(index) {
                 case 0: left = '15%'; width = '10%'; break;
                 case 1: left = '25%'; width = '3%'; break;
@@ -354,14 +448,11 @@ const GanttChartWidget = () => {
                 default: left = '5%'; width = '5%';
             }
         } else {
-             // Default bar position for newly added tasks
-            // Position them slightly later and use a fixed width
-            left = `${5 + (index - totalInitial) * 5}%`; // Example: 5%, 10%, 15%...
+             left = `${5 + (index - totalInitial) * 5}%`;
             width = '15%'; 
             color = '#ffc107'; 
         }
         
-        // Special styling for the task 'Visual Design' (index 6)
         const isDiamond = index === 6;
         
         return {
@@ -380,7 +471,6 @@ const GanttChartWidget = () => {
 
     return (
         <div className="gantt-chart-panel panel">
-            {/* Header: Day/Week/Month Tabs and Task "+" */}
             <div className="gantt-header">
                 <div className="gantt-tabs">
                     {['Day', 'Week', 'Month'].map(tab => (
@@ -393,13 +483,11 @@ const GanttChartWidget = () => {
                         </button>
                     ))}
                 </div>
-                {/* Add Task onClick handler */}
                 <div className="gantt-title-tasks" onClick={handleAddTask}>
                     Tasks <span className="add-task-icon">+</span>
                 </div>
             </div>
 
-            {/* Timeline Header (Months) */}
             <div className="gantt-timeline-header">
                 <div className="gantt-timeline-dates">
                     {['March 2025', 'April 2025', 'May 2025', 'June 2025', 'July 2025', 'August 2025', 'September 2025'].map(month => (
@@ -408,9 +496,7 @@ const GanttChartWidget = () => {
                 </div>
             </div>
 
-            {/* Gantt Body: Task List and Bars */}
             <div className="gantt-body">
-                {/* Left Side: Task List */}
                 <div className="gantt-task-list">
                     {ganttTasks.map((task, index) => (
                         <div key={index} className="gantt-task-item">
@@ -424,17 +510,13 @@ const GanttChartWidget = () => {
                     ))}
                 </div>
                 
-                {/* Right Side: Timeline Bars */}
                 <div className="gantt-timeline-bars">
-                    {/* The days header from 10 to 30 (Simplified) */}
                     <div className="gantt-day-numbers">
                         {Array.from({ length: 21 }, (_, i) => 10 + i).map(day => (
                             <span key={day} className="gantt-day-num">{day}</span>
                         ))}
                     </div>
-                    {/* Bar visualization area */}
                     <div className="gantt-bars-container">
-                        {/* Red vertical line (Critical Path Line) */}
                         <div className="critical-path-line"></div> 
                         
                         {ganttTasks.map((task, index) => (
@@ -446,7 +528,6 @@ const GanttChartWidget = () => {
                 </div>
             </div>
 
-            {/* Footer: Progress and Legend */}
             <div className="gantt-footer">
                 <div className="gantt-progress-bar-container">
                     <div className="gantt-progress-bar-fill" style={{ width: '25%' }}></div>
@@ -467,9 +548,8 @@ const GanttChartWidget = () => {
 
 // --- New Components: Client Info and AI Insights ---
 
-// Helper component for the information cards
+// Helper component for information cards
 const InfoCard = ({ title, value, status, icon, iconColor, statusColor, actionText, onAction }) => {
-    // Determine the CSS class for the status chip
     const getStatusClass = (status) => {
         if (!status) return '';
         const lowerStatus = status.toLowerCase();
@@ -481,31 +561,13 @@ const InfoCard = ({ title, value, status, icon, iconColor, statusColor, actionTe
 
     const statusClass = getStatusClass(status);
 
-    // Style for the icon wrapper background 
-    // hexToRgb function is available at the top.
     const rgb = iconColor && iconColor.startsWith('#') ? hexToRgb(iconColor) : iconColor;
-    const iconContainerStyle = iconColor ? { 
-        backgroundColor: `rgba(${rgb}, 0.1)` 
-    } : {};
+    const iconContainerStyle = iconColor ? { backgroundColor: `rgba(${rgb}, 0.1)` } : {};
     const iconStyle = iconColor ? { color: iconColor } : {};
     
-    // For the simple boxes in Client Information
     if (!icon) {
-        return (
-            <div className="info-box simple-card">
-                {title}
-            </div>
-        );
+        return <div className="info-box simple-card">{title}</div>;
     }
-
-    // For AI Insights cards
-    const handleAction = () => {
-        if (onAction) {
-            onAction();
-        } else {
-            alert("Default action clicked!");
-        }
-    };
 
     return (
         <div className="ai-insight-card">
@@ -515,29 +577,24 @@ const InfoCard = ({ title, value, status, icon, iconColor, statusColor, actionTe
                 </div>
                 <span className={`insight-status-tag ${statusClass}`}>{status}</span>
             </div>
-            <div className="insight-details">
-                {value}
-            </div>
+            <div className="insight-details">{value}</div>
             {actionText && (
-                <button className="insight-action-button" onClick={handleAction}>
-                    {actionText}
-                </button>
+                <button className="insight-action-button" onClick={onAction}>{actionText}</button>
             )}
         </div>
     );
 };
 
-
 // 5. New Section: Client Information
 const ClientInfoSection = () => {
-    // Mock data for the info boxes
+    const [showViewAllModal, setShowViewAllModal] = useState(false);
     const clientInfoCards = [
-        { title: "Sales Deposit" },
-        { title: "Client Name" },
-        { title: "Procurement" },
-        { title: "Title 4" },
-        { title: "Title 5" },
-        { title: "Title 6" },
+        { title: "Sales Deposit", value: "$125,000" },
+        { title: "Client Name", value: "Johnson Construction" },
+        { title: "Procurement", value: "Active" },
+        { title: "Project Status", value: "In Progress" },
+        { title: "Budget Used", value: "65%" },
+        { title: "Next Milestone", value: "Foundation" },
     ];
 
     return (
@@ -546,59 +603,89 @@ const ClientInfoSection = () => {
                 <h2 className="panel-title-with-icon">
                     <span className="panel-icon-bg">💡</span> Client Information
                 </h2>
-                <span className="view-all">View All</span>
+                <span className="view-all" onClick={() => setShowViewAllModal(true)}>View All</span>
             </div>
             
             <div className="client-info-cards-grid">
                 {clientInfoCards.map((card, index) => (
-                    <InfoCard key={index} title={card.title} />
+                    <InfoCard key={index} title={card.title} value={card.value} />
                 ))}
             </div>
+
+            <Modal show={showViewAllModal} onHide={() => setShowViewAllModal(false)} centered size="lg">
+                <Modal.Header closeButton><Modal.Title>All Client Information</Modal.Title></Modal.Header>
+                <Modal.Body>
+                    <div className="row">
+                        {clientInfoCards.map((card, index) => (
+                            <div key={index} className="col-md-6 mb-3">
+                                <div className="card">
+                                    <div className="card-body">
+                                        <h5 className="card-title">{card.title}</h5>
+                                        <p className="card-text">{card.value}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setShowViewAllModal(false)}>Close</Button>
+                </Modal.Footer>
+            </Modal>
         </div>
     );
 };
 
 // 6. New Section: AI Insights & Recommendations
 const AIInsightsSection = () => {
+    const [showModal, setShowModal] = useState(false);
+    const [showViewAllModal, setShowViewAllModal] = useState(false);
+    const [selectedInsight, setSelectedInsight] = useState(null);
+
     const handleAction = (insight) => {
-        alert(`${insight} action clicked!`);
+        setSelectedInsight(insight);
+        setShowModal(true);
     };
 
-    // Mock data for AI Insight cards
     const aiInsightCards = [
         { 
             icon: '⚠️', 
             status: 'HIGH', 
-            iconColor: '#ff7b63', // Reddish color
+            iconColor: '#ff7b63',
             value: 'Quality Risk. Weather conditions may impact concrete', 
             actionText: 'View Details',
-            onAction: () => handleAction('Quality Risk')
+            details: 'Weather forecasts indicate potential rain in the next 48 hours which may affect concrete pouring for Johnson project. Consider rescheduling or implementing protective measures.'
         },
         { 
             icon: '💰', 
             status: 'MEDIUM', 
-            iconColor: '#4caf50', // Green color
+            iconColor: '#4caf50',
             value: '$245K in client deposits expected', 
             actionText: 'Process',
-            onAction: () => handleAction('Deposits')
+            details: 'Three clients have indicated they will be making deposits totaling $245,000 by the end of this week. Ensure proper tracking and allocation to respective projects.'
         },
         { 
             icon: '📄', 
             status: 'NEW', 
-            iconColor: '#4a86e8', // Blue color
+            iconColor: '#4a86e8',
             value: '3 permit applications require', 
             actionText: 'Review',
-            onAction: () => handleAction('Permit Applications')
+            details: 'Building permit applications for Smith, Williams, and Davis projects require review before submission to the municipal office by Friday.'
         },
     ];
 
+    const handleCompleteAction = () => {
+        alert(`${selectedInsight?.actionText} completed successfully!`);
+        setShowModal(false);
+    };
+
     return (
         <div className="ai-insights-panel panel">
-             <div className="panel-header-row">
+            <div className="panel-header-row">
                 <h2 className="panel-title-with-icon">
                     <span className="panel-icon-bg">💡</span> AI Insights & Recommendations
                 </h2>
-                <span className="view-all">View All</span>
+                <span className="view-all" onClick={() => setShowViewAllModal(true)}>View All</span>
             </div>
             
             <div className="ai-insights-cards-grid">
@@ -610,17 +697,71 @@ const AIInsightsSection = () => {
                         iconColor={insight.iconColor}
                         value={insight.value}
                         actionText={insight.actionText}
-                        onAction={insight.onAction}
+                        onAction={() => handleAction(insight)}
                     />
                 ))}
             </div>
+
+            <Modal show={showModal} onHide={() => setShowModal(false)} centered>
+                <Modal.Header closeButton><Modal.Title>{selectedInsight?.status} Priority Alert</Modal.Title></Modal.Header>
+                <Modal.Body>
+                    {selectedInsight && (
+                        <>
+                            <div className="d-flex align-items-center mb-3">
+                                <span className="me-2" style={{ fontSize: '24px' }}>{selectedInsight.icon}</span>
+                                <h5 className="mb-0">{selectedInsight.status} Priority</h5>
+                            </div>
+                            <p className="mb-3">{selectedInsight.value}</p>
+                            <p>{selectedInsight.details}</p>
+                        </>
+                    )}
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setShowModal(false)}>Close</Button>
+                    <Button variant="primary" onClick={handleCompleteAction}>{selectedInsight?.actionText}</Button>
+                </Modal.Footer>
+            </Modal>
+
+            <Modal show={showViewAllModal} onHide={() => setShowViewAllModal(false)} centered size="lg">
+                <Modal.Header closeButton><Modal.Title>All AI Insights & Recommendations</Modal.Title></Modal.Header>
+                <Modal.Body>
+                    <div className="row">
+                        {aiInsightCards.map((insight, index) => (
+                            <div key={index} className="col-md-6 mb-3">
+                                <div className="card">
+                                    <div className="card-body">
+                                        <div className="d-flex align-items-center mb-2">
+                                            <span className="me-2" style={{ fontSize: '24px' }}>{insight.icon}</span>
+                                            <h5 className="mb-0">{insight.status} Priority</h5>
+                                        </div>
+                                        <p className="mb-2">{insight.value}</p>
+                                        <p>{insight.details}</p>
+                                        <Button 
+                                            variant="primary" 
+                                            size="sm"
+                                            onClick={() => {
+                                                setSelectedInsight(insight);
+                                                setShowViewAllModal(false);
+                                                setShowModal(true);
+                                            }}
+                                        >
+                                            {insight.actionText}
+                                        </Button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setShowViewAllModal(false)}>Close</Button>
+                </Modal.Footer>
+            </Modal>
         </div>
     );
 };
 
-
 // --- MAIN ProjectManager Component ---
-
 const ProjectManager = () => {
   return (
     <div className="project-dashboard-container">
@@ -649,14 +790,10 @@ const ProjectManager = () => {
           <CalendarWidget />
       </div>
       
-      {/* 4. Gantt Chart Widget (Third Row) */}
+   
       <GanttChartWidget />
-
-      {/* 5. Client Information Section (NEW) */}
       <ClientInfoSection />
-
-      {/* 6. AI Insights & Recommendations Section (NEW) */}
-      <AIInsightsSection />
+ <AIInsightsSection />
 
     </div>
   );

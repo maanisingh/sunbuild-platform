@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 const CeoDashboard = () => {
   const [currentDate, setCurrentDate] = useState(new Date(2025, 8, 1)); // September 2025
   const [ganttView, setGanttView] = useState('Month');
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [loginData, setLoginData] = useState({ email: '', password: '' });
   
   const statsData = [
     { title: 'Total Users', value: '12', icon: '👥', bgColor: '#E8F4FD', iconColor: '#4A90E2' },
@@ -241,6 +243,15 @@ const CeoDashboard = () => {
     );
   };
 
+  const handleLoginSubmit = (e) => {
+    e.preventDefault();
+    // Here you would normally handle authentication
+    console.log('Login data:', loginData);
+    // For demo purposes, we'll just close the modal
+    setShowLoginModal(false);
+    setLoginData({ email: '', password: '' });
+  };
+
   const styles = {
     container: {
       backgroundColor: '#F7F9FC',
@@ -256,9 +267,8 @@ const CeoDashboard = () => {
       backgroundColor: 'white',
       padding: '16px 24px',
       borderRadius: '12px',
-    backgroundColor:" #FFF8E6",
-    border:" 1px solid #FFE4B5"
-
+      backgroundColor:" #FFF8E6",
+      border:" 1px solid #FFE4B5"
     },
     logo: {
       display: 'flex',
@@ -669,6 +679,128 @@ const CeoDashboard = () => {
       backgroundColor: 'transparent',
       color: '#718096',
       border: '1px solid #E2E8F0'
+    },
+    // Modal styles
+    modalOverlay: {
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 1000
+    },
+    modalContent: {
+      backgroundColor: 'white',
+      borderRadius: '12px',
+      width: '450px',
+      maxWidth: '90%',
+      boxShadow: '0 10px 25px rgba(0, 0, 0, 0.1)',
+      overflow: 'hidden'
+    },
+    modalHeader: {
+      padding: '24px',
+      borderBottom: '1px solid #E2E8F0',
+      backgroundColor: '#8B5CF6',
+      color: 'white'
+    },
+    modalTitle: {
+      fontSize: '20px',
+      fontWeight: '600',
+      margin: 0,
+      display: 'flex',
+      alignItems: 'center',
+      gap: '10px'
+    },
+    modalBody: {
+      padding: '24px'
+    },
+    modalFooter: {
+      padding: '16px 24px',
+      borderTop: '1px solid #E2E8F0',
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center'
+    },
+    formGroup: {
+      marginBottom: '20px'
+    },
+    formLabel: {
+      display: 'block',
+      fontSize: '14px',
+      fontWeight: '500',
+      color: '#4A5568',
+      marginBottom: '8px'
+    },
+    formInput: {
+      width: '100%',
+      padding: '12px',
+      border: '1px solid #E2E8F0',
+      borderRadius: '8px',
+      fontSize: '14px',
+      transition: 'border-color 0.2s'
+    },
+    formInputFocus: {
+      borderColor: '#8B5CF6',
+      outline: 'none',
+      boxShadow: '0 0 0 3px rgba(139, 92, 246, 0.1)'
+    },
+    loginButton: {
+      backgroundColor: '#8B5CF6',
+      color: 'white',
+      padding: '12px 24px',
+      border: 'none',
+      borderRadius: '8px',
+      fontSize: '14px',
+      fontWeight: '600',
+      cursor: 'pointer',
+      transition: 'background-color 0.2s',
+      width: '100%'
+    },
+    loginButtonHover: {
+      backgroundColor: '#7C3AED'
+    },
+    closeButton: {
+      backgroundColor: 'transparent',
+      color: '#718096',
+      padding: '8px 16px',
+      border: '1px solid #E2E8F0',
+      borderRadius: '8px',
+      fontSize: '14px',
+      fontWeight: '500',
+      cursor: 'pointer',
+      transition: 'all 0.2s'
+    },
+    forgotPassword: {
+      color: '#8B5CF6',
+      fontSize: '14px',
+      fontWeight: '500',
+      cursor: 'pointer',
+      textDecoration: 'none'
+    },
+    socialLogin: {
+      display: 'flex',
+      gap: '12px',
+      marginTop: '20px'
+    },
+    socialButton: {
+      flex: 1,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '8px',
+      padding: '10px',
+      border: '1px solid #E2E8F0',
+      borderRadius: '8px',
+      backgroundColor: 'white',
+      cursor: 'pointer',
+      fontSize: '14px',
+      fontWeight: '500',
+      color: '#4A5568',
+      transition: 'all 0.2s'
     }
   };
 
@@ -747,7 +879,12 @@ const CeoDashboard = () => {
             </div>
             <div style={{display: 'flex', gap: '8px'}}>
               <button style={{...styles.button, ...styles.secondaryButton}}>View All</button>
-              <button style={{...styles.button, ...styles.primaryButton}}>Add New</button>
+              <button 
+                style={{...styles.button, ...styles.primaryButton}}
+                onClick={() => setShowLoginModal(true)}
+              >
+                Add New
+              </button>
             </div>
           </div>
           <div style={{marginBottom: '16px'}}>
@@ -1072,6 +1209,77 @@ const CeoDashboard = () => {
           </div>
         </div>
       </div>
+
+      {/* Login Modal */}
+      {showLoginModal && (
+        <div style={styles.modalOverlay}>
+          <div style={styles.modalContent}>
+            <div style={styles.modalHeader}>
+              <h2 style={styles.modalTitle}>
+                <span>🔐</span> To-Do List Login
+              </h2>
+            </div>
+            <div style={styles.modalBody}>
+              <form onSubmit={handleLoginSubmit}>
+                <div style={styles.formGroup}>
+                  <label style={styles.formLabel}>Email Address</label>
+                  <input
+                    type="email"
+                    style={styles.formInput}
+                    placeholder="Enter your email"
+                    value={loginData.email}
+                    onChange={(e) => setLoginData({...loginData, email: e.target.value})}
+                    required
+                  />
+                </div>
+                <div style={styles.formGroup}>
+                  <label style={styles.formLabel}>Password</label>
+                  <input
+                    type="password"
+                    style={styles.formInput}
+                    placeholder="Enter your password"
+                    value={loginData.password}
+                    onChange={(e) => setLoginData({...loginData, password: e.target.value})}
+                    required
+                  />
+                </div>
+                <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px'}}>
+                  <label style={{display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', color: '#4A5568'}}>
+                    <input type="checkbox" />
+                    Remember me
+                  </label>
+                  <a href="#" style={styles.forgotPassword}>Forgot password?</a>
+                </div>
+                <button type="submit" style={styles.loginButton}>
+                  Sign In
+                </button>
+              </form>
+              <div style={styles.socialLogin}>
+                <button style={styles.socialButton}>
+                  <span>🔵</span> Google
+                </button>
+                <button style={styles.socialButton}>
+                  <span>📘</span> Facebook
+                </button>
+                <button style={styles.socialButton}>
+                  <span>🟦</span> Microsoft
+                </button>
+              </div>
+            </div>
+            <div style={styles.modalFooter}>
+              <div style={{fontSize: '14px', color: '#718096'}}>
+                Don't have an account? <a href="#" style={styles.forgotPassword}>Sign up</a>
+              </div>
+              <button 
+                style={styles.closeButton}
+                onClick={() => setShowLoginModal(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

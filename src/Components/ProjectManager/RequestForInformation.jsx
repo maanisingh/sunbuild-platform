@@ -1,8 +1,33 @@
 import React, { useState } from 'react';
 // सुनिश्चित करें कि आपने अपने प्रोजेक्ट में Bootstrap और Bootstrap Icons को जोड़ा है।
 // import 'bootstrap/dist/css/bootstrap.min.css'; 
+import { Modal, Form, Button } from 'react-bootstrap';
 
 const RequestForInformationBootstrap = () => {
+    // State for modals
+    const [showProjectDropdown, setShowProjectDropdown] = useState(false);
+    const [showSubmitRFI, setShowSubmitRFI] = useState(false);
+    const [showRespondModal, setShowRespondModal] = useState(false);
+    const [showOptionsModal, setShowOptionsModal] = useState(false);
+    const [showViewAllModal, setShowViewAllModal] = useState(false);
+    const [showViewDetailsModal, setShowViewDetailsModal] = useState(false);
+    const [showProcessModal, setShowProcessModal] = useState(false);
+    const [showReviewModal, setShowReviewModal] = useState(false);
+    const [selectedRFI, setSelectedRFI] = useState(null);
+    const [selectedInsight, setSelectedInsight] = useState(null);
+    
+    // Form states
+    const [rfiForm, setRfiForm] = useState({
+        title: '',
+        project: '',
+        description: '',
+        priority: 'Medium'
+    });
+    
+    const [responseForm, setResponseForm] = useState({
+        response: ''
+    });
+
     // यहाँ डेटा को एक array में रखना बेहतर है
     const dashboardData = [
         { text: "Active To-Dos", number: 23, iconClass: "bi-list-task", bgColor: "bg-primary-subtle", textColor: "text-primary" },
@@ -90,18 +115,63 @@ const RequestForInformationBootstrap = () => {
     };
 
     const handleSubmitRFI = () => {
-        // NOTE: alert() is generally avoided in production React/Canvas apps. 
-        // Using console log or a custom modal is preferred.
-        console.log('Submit RFI बटन क्लिक किया गया। RFI सबमिट फॉर्म खोलें।');
-        // Example: showCustomModal('Submit RFI Form');
+        setShowSubmitRFI(true);
     };
 
     const handleRFIAction = (action, title) => {
-        console.log(`RFI पर एक्शन लिया गया: ${action} for "${title}"`);
+        if (action === 'Respond') {
+            setSelectedRFI(title);
+            setShowRespondModal(true);
+        } else if (action === 'Options') {
+            setSelectedRFI(title);
+            setShowOptionsModal(true);
+        }
     };
 
     const handleInsightAction = (action, text) => {
-        console.log(`AI इनसाइट्स एक्शन: ${action} for "${text}"`);
+        setSelectedInsight(text);
+        
+        if (action === 'View All') {
+            setShowViewAllModal(true);
+        } else if (action === 'View Details') {
+            setShowViewDetailsModal(true);
+        } else if (action === 'Process') {
+            setShowProcessModal(true);
+        } else if (action === 'Review') {
+            setShowReviewModal(true);
+        }
+    };
+    
+    // Form handlers
+    const handleRfiFormChange = (e) => {
+        const { name, value } = e.target;
+        setRfiForm(prev => ({ ...prev, [name]: value }));
+    };
+    
+    const handleResponseFormChange = (e) => {
+        const { name, value } = e.target;
+        setResponseForm(prev => ({ ...prev, [name]: value }));
+    };
+    
+    const handleRfiSubmit = (e) => {
+        e.preventDefault();
+        console.log('RFI submitted:', rfiForm);
+        setShowSubmitRFI(false);
+        // Reset form
+        setRfiForm({
+            title: '',
+            project: '',
+            description: '',
+            priority: 'Medium'
+        });
+    };
+    
+    const handleResponseSubmit = (e) => {
+        e.preventDefault();
+        console.log('Response submitted:', responseForm);
+        setShowRespondModal(false);
+        // Reset form
+        setResponseForm({ response: '' });
     };
     
     // एक फ़ंक्शन जो RFI कार्ड रेंडर करता है
@@ -161,12 +231,24 @@ const RequestForInformationBootstrap = () => {
             <div 
                 className="d-inline-flex align-items-center p-2 mb-4 rounded cursor-pointer" 
                 style={{ backgroundColor: '#fff9e6', border: '1px solid #ffe8b3', cursor: 'pointer' }}
-                onClick={() => console.log('Project Management Dropdown क्लिक किया गया')}
+                onClick={() => setShowProjectDropdown(!showProjectDropdown)}
             >
                 <i className="bi bi-house-door-fill me-2"></i> 
                 <span className="fw-bold me-3">Project Management</span>
                 <i className="bi bi-chevron-down"></i> 
             </div>
+
+            {/* Project Dropdown Menu */}
+            {showProjectDropdown && (
+                <div className="card mb-4" style={{ backgroundColor: '#fff9e6', border: '1px solid #ffe8b3' }}>
+                    <div className="card-body p-2">
+                        <a href="#" className="d-block py-2 px-3 text-decoration-none text-dark">Dashboard</a>
+                        <a href="#" className="d-block py-2 px-3 text-decoration-none text-dark">Projects</a>
+                        <a href="#" className="d-block py-2 px-3 text-decoration-none text-dark">Tasks</a>
+                        <a href="#" className="d-block py-2 px-3 text-decoration-none text-dark">Reports</a>
+                    </div>
+                </div>
+            )}
 
             {/* --- 2. Dashboard Cards --- */}
             <div className="row g-3 mb-5">
@@ -319,6 +401,269 @@ const RequestForInformationBootstrap = () => {
                     </div>
                 </div>
             </div> 
+
+            {/* Submit RFI Modal */}
+            <Modal show={showSubmitRFI} onHide={() => setShowSubmitRFI(false)}>
+                <Modal.Header closeButton>
+                    <Modal.Title>Submit New RFI</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    <Form onSubmit={handleRfiSubmit}>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Title</Form.Label>
+                            <Form.Control 
+                                type="text" 
+                                name="title"
+                                value={rfiForm.title}
+                                onChange={handleRfiFormChange}
+                                placeholder="Enter RFI title"
+                                required 
+                            />
+                        </Form.Group>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Project</Form.Label>
+                            <Form.Control 
+                                type="text" 
+                                name="project"
+                                value={rfiForm.project}
+                                onChange={handleRfiFormChange}
+                                placeholder="Enter project name"
+                                required 
+                            />
+                        </Form.Group>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Description</Form.Label>
+                            <Form.Control 
+                                as="textarea" 
+                                rows={3}
+                                name="description"
+                                value={rfiForm.description}
+                                onChange={handleRfiFormChange}
+                                placeholder="Enter description"
+                                required 
+                            />
+                        </Form.Group>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Priority</Form.Label>
+                            <Form.Select 
+                                name="priority"
+                                value={rfiForm.priority}
+                                onChange={handleRfiFormChange}
+                            >
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </Form.Select>
+                        </Form.Group>
+                        <Modal.Footer>
+                            <Button variant="secondary" onClick={() => setShowSubmitRFI(false)}>
+                                Cancel
+                            </Button>
+                            <Button variant="primary" type="submit">
+                                Submit
+                            </Button>
+                        </Modal.Footer>
+                    </Form>
+                </Modal.Body>
+            </Modal>
+
+            {/* Respond Modal */}
+            <Modal show={showRespondModal} onHide={() => setShowRespondModal(false)}>
+                <Modal.Header closeButton>
+                    <Modal.Title>Respond to RFI: {selectedRFI}</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    <Form onSubmit={handleResponseSubmit}>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Your Response</Form.Label>
+                            <Form.Control 
+                                as="textarea" 
+                                rows={4}
+                                name="response"
+                                value={responseForm.response}
+                                onChange={handleResponseFormChange}
+                                placeholder="Enter your response"
+                                required 
+                            />
+                        </Form.Group>
+                        <Modal.Footer>
+                            <Button variant="secondary" onClick={() => setShowRespondModal(false)}>
+                                Cancel
+                            </Button>
+                            <Button variant="primary" type="submit">
+                                Submit Response
+                            </Button>
+                        </Modal.Footer>
+                    </Form>
+                </Modal.Body>
+            </Modal>
+
+            {/* Options Modal */}
+            <Modal show={showOptionsModal} onHide={() => setShowOptionsModal(false)}>
+                <Modal.Header closeButton>
+                    <Modal.Title>Options for RFI: {selectedRFI}</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    <div className="d-grid gap-2">
+                        <Button variant="outline-primary">Edit RFI</Button>
+                        <Button variant="outline-success">Change Priority</Button>
+                        <Button variant="outline-warning">Assign to Team Member</Button>
+                        <Button variant="outline-info">Add Internal Note</Button>
+                        <Button variant="outline-secondary">View History</Button>
+                        <Button variant="danger">Delete RFI</Button>
+                    </div>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setShowOptionsModal(false)}>
+                        Close
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+
+            {/* View All Modal */}
+            <Modal show={showViewAllModal} onHide={() => setShowViewAllModal(false)} size="lg">
+                <Modal.Header closeButton>
+                    <Modal.Title>All AI Insights & Recommendations</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    <div className="list-group">
+                        <div className="list-group-item">
+                            <div className="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 className="mb-1">Quality Risk</h5>
+                                    <p className="mb-1">Weather conditions may impact concrete</p>
+                                    <span className="badge bg-danger">High</span>
+                                </div>
+                                <Button variant="outline-primary">View Details</Button>
+                            </div>
+                        </div>
+                        <div className="list-group-item">
+                            <div className="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 className="mb-1">Deposits</h5>
+                                    <p className="mb-1">$2.43k in client deposits expected</p>
+                                    <span className="badge bg-success">Medium</span>
+                                </div>
+                                <Button variant="outline-primary">Process</Button>
+                            </div>
+                        </div>
+                        <div className="list-group-item">
+                            <div className="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 className="mb-1">Documents</h5>
+                                    <p className="mb-1">3 permit applications require</p>
+                                    <span className="badge bg-info">New</span>
+                                </div>
+                                <Button variant="outline-primary">Review</Button>
+                            </div>
+                        </div>
+                        <div className="list-group-item">
+                            <div className="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 className="mb-1">Schedule Update</h5>
+                                    <p className="mb-1">Project timeline adjusted due to material delivery delays</p>
+                                    <span className="badge bg-warning">Medium</span>
+                                </div>
+                                <Button variant="outline-primary">View Details</Button>
+                            </div>
+                        </div>
+                    </div>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setShowViewAllModal(false)}>
+                        Close
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+
+            {/* View Details Modal */}
+            <Modal show={showViewDetailsModal} onHide={() => setShowViewDetailsModal(false)}>
+                <Modal.Header closeButton>
+                    <Modal.Title>Quality Risk Details</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    <h5>Weather Impact Assessment</h5>
+                    <p><strong>Risk Level:</strong> High</p>
+                    <p><strong>Affected Areas:</strong> Concrete pouring, exterior work</p>
+                    <p><strong>Forecast:</strong> Rain expected for next 3 days</p>
+                    <p><strong>Recommendations:</strong></p>
+                    <ul>
+                        <li>Delay concrete pouring by 4 days</li>
+                        <li>Prepare protective covers for exposed materials</li>
+                        <li>Reschedule exterior painting</li>
+                    </ul>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setShowViewDetailsModal(false)}>
+                        Close
+                    </Button>
+                    <Button variant="primary">Acknowledge</Button>
+                </Modal.Footer>
+            </Modal>
+
+            {/* Process Modal */}
+            <Modal show={showProcessModal} onHide={() => setShowProcessModal(false)}>
+                <Modal.Header closeButton>
+                    <Modal.Title>Process Deposits</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    <h5>Pending Client Deposits</h5>
+                    <p><strong>Total Expected:</strong> $2,430</p>
+                    
+                    <div className="mb-3">
+                        <p><strong>Johnson Family:</strong> $1,200 - Due: 10/15/2024</p>
+                        <Button variant="outline-primary" size="sm" className="me-2">Send Reminder</Button>
+                        <Button variant="outline-success" size="sm">Mark as Paid</Button>
+                    </div>
+                    
+                    <div className="mb-3">
+                        <p><strong>Smith Residence:</strong> $1,230 - Due: 10/18/2024</p>
+                        <Button variant="outline-primary" size="sm" className="me-2">Send Reminder</Button>
+                        <Button variant="outline-success" size="sm">Mark as Paid</Button>
+                    </div>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setShowProcessModal(false)}>
+                        Close
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+
+            {/* Review Modal */}
+            <Modal show={showReviewModal} onHide={() => setShowReviewModal(false)}>
+                <Modal.Header closeButton>
+                    <Modal.Title>Review Documents</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    <h5>Permit Applications Requiring Review</h5>
+                    
+                    <div className="mb-3">
+                        <p><strong>Electrical Permit - Unit 12</strong></p>
+                        <p>Submitted: 10/10/2024 | Status: Pending Review</p>
+                        <Button variant="outline-primary" size="sm" className="me-2">View Document</Button>
+                        <Button variant="outline-success" size="sm">Approve</Button>
+                    </div>
+                    
+                    <div className="mb-3">
+                        <p><strong>Plumbing Permit - Unit 8</strong></p>
+                        <p>Submitted: 10/11/2024 | Status: Pending Review</p>
+                        <Button variant="outline-primary" size="sm" className="me-2">View Document</Button>
+                        <Button variant="outline-success" size="sm">Approve</Button>
+                    </div>
+                    
+                    <div className="mb-3">
+                        <p><strong>HVAC Permit - Unit 15</strong></p>
+                        <p>Submitted: 10/12/2024 | Status: Pending Review</p>
+                        <Button variant="outline-primary" size="sm" className="me-2">View Document</Button>
+                        <Button variant="outline-success" size="sm">Approve</Button>
+                    </div>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setShowReviewModal(false)}>
+                        Close
+                    </Button>
+                </Modal.Footer>
+            </Modal>
         </div>
     );
 };

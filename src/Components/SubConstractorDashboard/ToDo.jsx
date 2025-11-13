@@ -1,9 +1,25 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './ToDo.css';
-import { FaExclamationTriangle, FaDollarSign, FaFileAlt } from "react-icons/fa";
+import { FaExclamationTriangle, FaDollarSign, FaFileAlt, FaTrash } from "react-icons/fa";
+import { Modal, Form, Button } from 'react-bootstrap';
 
 const ToDo = () => {
-  const todos = [
+  // State for modals
+  const [showCompleteModal, setShowCompleteModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [showInsightModal, setShowInsightModal] = useState(false);
+  const [selectedTodo, setSelectedTodo] = useState(null);
+  const [selectedInsight, setSelectedInsight] = useState(null);
+  const [editedTodo, setEditedTodo] = useState({
+    title: '',
+    location: '',
+    assignedBy: '',
+    dueDate: '',
+    priority: 'MEDIUM'
+  });
+
+  // Initial todos with completed status
+  const [todos, setTodos] = useState([
     {
       id: 1,
       title: "Electrical Rough-in - Units 12-14",
@@ -11,7 +27,8 @@ const ToDo = () => {
       assignedBy: "Sarah Johnson",
       dueDate: "1/18/2024",
       priority: "HIGH",
-      status: "IN PROGRESS"
+      status: "IN PROGRESS",
+      completed: false
     },
     {
       id: 2,
@@ -20,7 +37,8 @@ const ToDo = () => {
       assignedBy: "Sarah Johnson",
       dueDate: "1/18/2024",
       priority: "MEDIUM",
-      status: "IN PROGRESS"
+      status: "IN PROGRESS",
+      completed: false
     },
     {
       id: 3,
@@ -29,9 +47,10 @@ const ToDo = () => {
       assignedBy: "Sarah Johnson",
       dueDate: "1/18/2024",
       priority: "LOW",
-      status: "IN PROGRESS"
+      status: "IN PROGRESS",
+      completed: false
     }
-  ];
+  ]);
 
   const insights = [
     {
@@ -85,6 +104,7 @@ const ToDo = () => {
       badgeColor: "#FEE2E2",
       description: "Weather conditions may impact concrete",
       action: "View Details",
+      details: "Heavy rain is expected in the next 48 hours. It is strongly recommended to postpone concrete pouring to prevent structural integrity damage and ensure project quality standards are met."
     },
     {
       id: 2,
@@ -94,6 +114,7 @@ const ToDo = () => {
       badgeColor: "#DCFCE7",
       description: "$245k in client deposits expected",
       action: "Process",
+      details: "Customer deposits from Oceanview Condos and Lakeside Retail Park are awaiting processing. Processing these funds will update the project's financial status and unlock the next phase of funding."
     },
     {
       id: 3,
@@ -103,9 +124,61 @@ const ToDo = () => {
       badgeColor: "#DBEAFE",
       description: "3 permit applications require review",
       action: "Review",
+      details: "There are three new permit applications pending review: 1) Area C electrical permit, 2) Area D plumbing permit, 3) Area A final inspection. Please review and approve or request changes."
     },
   ];
 
+  // Event handlers
+  const handleMarkComplete = (todo) => {
+    setSelectedTodo(todo);
+    setShowCompleteModal(true);
+  };
+
+  const handleEdit = (todo) => {
+    setSelectedTodo(todo);
+    setEditedTodo({
+      title: todo.title,
+      location: todo.location,
+      assignedBy: todo.assignedBy,
+      dueDate: todo.dueDate,
+      priority: todo.priority
+    });
+    setShowEditModal(true);
+  };
+
+  const handleConfirmComplete = () => {
+    // Update the todo's completed status
+    setTodos(todos.map(todo => 
+      todo.id === selectedTodo.id 
+        ? { ...todo, completed: true, status: "COMPLETED" }
+        : todo
+    ));
+    setShowCompleteModal(false);
+  };
+
+  const handleDelete = (todoId) => {
+    // Remove the todo from the list
+    setTodos(todos.filter(todo => todo.id !== todoId));
+  };
+
+  const handleSaveEdit = () => {
+    if (editedTodo.title && editedTodo.location && editedTodo.assignedBy && editedTodo.dueDate) {
+      // Update the todo with edited values
+      setTodos(todos.map(todo => 
+        todo.id === selectedTodo.id 
+          ? { ...todo, ...editedTodo }
+          : todo
+      ));
+      setShowEditModal(false);
+    } else {
+      alert("Please fill all fields");
+    }
+  };
+
+  const handleInsightClick = (insight) => {
+    setSelectedInsight(insight);
+    setShowInsightModal(true);
+  };
 
   return (
     <div className="">
@@ -118,7 +191,14 @@ const ToDo = () => {
         {/* Todo Cards */}
         <div className="tdui-cards-section">
           {todos.map((todo) => (
-            <div key={todo.id} className="tdui-card">
+            <div 
+              key={todo.id} 
+              className={`tdui-card ${todo.completed ? 'tdui-card-completed' : ''}`}
+              style={{ 
+                backgroundColor: todo.completed ? '#e8f5e9' : '',
+                border: todo.completed ? '1px solid #c8e6c9' : ''
+              }}
+            >
               <div className="tdui-card-header">
                 <div className="tdui-card-left">
                   <h3 className="tdui-card-title">{todo.title}</h3>
@@ -129,7 +209,7 @@ const ToDo = () => {
                   <span className={`tdui-badge ${getPriorityClass(todo.priority)}`}>
                     {todo.priority}
                   </span>
-                  <span className="tdui-badge tdui-status-badge">
+                  <span className={`tdui-badge tdui-status-badge ${todo.completed ? 'tdui-completed-badge' : ''}`}>
                     {todo.status}
                   </span>
                 </div>
@@ -137,11 +217,25 @@ const ToDo = () => {
               <div className="tdui-card-footer">
                 <span className="tdui-due-date">Due: {todo.dueDate}</span>
                 <div className="tdui-card-actions">
-                  <button className="tdui-btn tdui-btn-complete">
-                    <span className="tdui-checkmark">✓</span> Mark Complete
-                  </button>
-                  <button className="tdui-btn tdui-btn-edit">
+                  {!todo.completed && (
+                    <button 
+                      className="tdui-btn tdui-btn-complete"
+                      onClick={() => handleMarkComplete(todo)}
+                    >
+                      <span className="tdui-checkmark">✓</span> Mark Complete
+                    </button>
+                  )}
+                  <button 
+                    className="tdui-btn tdui-btn-edit"
+                    onClick={() => handleEdit(todo)}
+                  >
                     ✎
+                  </button>
+                  <button 
+                    className="tdui-btn tdui-btn-delete"
+                    onClick={() => handleDelete(todo.id)}
+                  >
+                    <FaTrash />
                   </button>
                 </div>
               </div>
@@ -175,12 +269,130 @@ const ToDo = () => {
                   </div>
                   <p className="ai-insight-description">{insight.description}</p>
                 </div>
-                <button className="ai-insight-action">{insight.action}</button>
+                <button 
+                  className="ai-insight-action"
+                  onClick={() => handleInsightClick(insight)}
+                >
+                  {insight.action}
+                </button>
               </div>
             ))}
           </div>
         </div>
       </div>
+
+      {/* Mark Complete Modal */}
+      <Modal show={showCompleteModal} onHide={() => setShowCompleteModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Mark Task as Complete</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p>Are you sure you want to mark this task as complete?</p>
+          <p><strong>Task:</strong> {selectedTodo?.title}</p>
+          <p><strong>Location:</strong> {selectedTodo?.location}</p>
+          <p><strong>Assigned by:</strong> {selectedTodo?.assignedBy}</p>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowCompleteModal(false)}>
+            Cancel
+          </Button>
+          <Button variant="success" onClick={handleConfirmComplete}>
+            Mark Complete
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* Edit Task Modal */}
+      <Modal show={showEditModal} onHide={() => setShowEditModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Edit Task</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Form>
+            <Form.Group className="mb-3">
+              <Form.Label>Task Title</Form.Label>
+              <Form.Control
+                type="text"
+                value={editedTodo.title}
+                onChange={(e) => setEditedTodo({...editedTodo, title: e.target.value})}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Location</Form.Label>
+              <Form.Control
+                type="text"
+                value={editedTodo.location}
+                onChange={(e) => setEditedTodo({...editedTodo, location: e.target.value})}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Assigned By</Form.Label>
+              <Form.Control
+                type="text"
+                value={editedTodo.assignedBy}
+                onChange={(e) => setEditedTodo({...editedTodo, assignedBy: e.target.value})}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Due Date</Form.Label>
+              <Form.Control
+                type="text"
+                value={editedTodo.dueDate}
+                onChange={(e) => setEditedTodo({...editedTodo, dueDate: e.target.value})}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Priority</Form.Label>
+              <Form.Select
+                value={editedTodo.priority}
+                onChange={(e) => setEditedTodo({...editedTodo, priority: e.target.value})}
+              >
+                <option value="HIGH">High</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="LOW">Low</option>
+              </Form.Select>
+            </Form.Group>
+          </Form>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowEditModal(false)}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={handleSaveEdit}>
+            Save Changes
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* AI Insight Details Modal */}
+      <Modal show={showInsightModal} onHide={() => setShowInsightModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>{selectedInsight?.type}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {selectedInsight && (
+            <>
+              <p><strong>Status:</strong> <span className="badge" style={{ backgroundColor: selectedInsight.badgeColor, color: '#333' }}>{selectedInsight.badge}</span></p>
+              <p><strong>Summary:</strong> {selectedInsight.description}</p>
+              <p><strong>Details:</strong> {selectedInsight.details}</p>
+            </>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowInsightModal(false)}>
+            Close
+          </Button>
+          <Button 
+            variant="primary" 
+            onClick={() => {
+              alert(`Action '${selectedInsight?.action}' completed!`);
+              setShowInsightModal(false);
+            }}
+          >
+            {selectedInsight?.action}
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </div>
   );
 };

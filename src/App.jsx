@@ -53,6 +53,7 @@ import BookKeeperPayments from "./Components/BookkeeperDashboard/BookkeeperPayme
 import ProjectManagement from "./Components/OwnerDashboard/ProjectManagement.jsx";
 import ProjectOverview from "./Components/OwnerDashboard/ProjectOverview.jsx";
 import SelectionsPage from "./Components/OwnerDashboard/SelectionPage.jsx";
+import ViewSelectionsPage from "./Components/OwnerDashboard/ViewSelectionsPage.jsx";
 function App() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
@@ -97,7 +98,7 @@ function App() {
             >
               <Routes>
                 {/* ✅ 8 Dashboards */}
-                <Route path="/admin-dashboard" element={<AdminDashboard />} />
+                <Route path="/admin-dashboard" element={<CeoDashboard />} />
                 <Route
                   path="/bookkeeper-dashboard"
                   element={<BookkeeperDashboard />}
@@ -128,8 +129,8 @@ function App() {
 
                 {/* ceo-dashboard routes */}
                 <Route path="/ceo-dashboard" element={<CeoDashboard />} />
-                <Route path="/ceo-settings" element={<CeoSettings />} />
-                <Route path="/ceo-jobs-management" element={<CeoJobs />} />
+                <Route path="/admin-CeoSettings" element={<CeoSettings />} />
+                <Route path="/admin-CeoJobs" element={<CeoJobs />} />
                 <Route path="/ceo-manage-users/list" element={<List />} />
                 <Route
                   path="/ceo-manage-users/permissions"
@@ -151,7 +152,7 @@ function App() {
                 <Route path="/schedule-rfis" element={<ScheduleDashboard />} />
                 <Route path="/to-do" element={<ToDo />} />
                 <Route path="/owner/settings" element={<SettingOwer />} />
-                <Route path="/jobs-management" element={<JobManagment />} />
+                <Route path="/owner-jobs-management" element={<JobManagment />} />
                 <Route
                   path="/manage-users/permissions"
                   element={<Permissions />}
@@ -174,6 +175,7 @@ function App() {
                 <Route path="/tax-gst" element={<TaxGst />} />
                 <Route path="/selection" element={<Selection />} />
                 <Route path={"/schedule"} element={<Schedule />} />
+                <Route path="/view-selections/:projectName" element={<ViewSelectionsPage />} />
               </Routes>
 
               {/* Client Dashboard Content Start Here */}
