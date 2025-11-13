@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Container, Row, Col, Card, Button, Badge, Modal, Form, Dropdown } from 'react-bootstrap';
+import { MdOutlineArrowForward } from 'react-icons/md';
 import './ProjectManager.css'; 
 
 // --- Mock Data ---
@@ -763,15 +764,72 @@ const AIInsightsSection = () => {
 
 // --- MAIN ProjectManager Component ---
 const ProjectManager = () => {
+  const [showProjectMenu, setShowProjectMenu] = useState(false);
+  
   return (
     <div className="project-dashboard-container">
-      {/* 1. Header Bar */}
-      <div className="header-bar">
-        <div className="project-selector">
-          <span role="img" aria-label="project icon">📄</span> Project Management
-          <span className="dropdown-arrow">▼</span>
+      {/* 1. Header Bar - Updated with new style */}
+      <div style={{
+        backgroundColor: '#FFF8E1',
+        padding: '10px 15px',
+        borderRadius: '6px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: '20px'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{
+            backgroundColor: '#9C27B0',
+            width: '24px',
+            height: '24px',
+            borderRadius: '4px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'white',
+            fontSize: '14px'
+          }}>
+            P
+          </div>
+          <span style={{ fontWeight: '500', fontSize: '14px' }}>Project Management</span>
+        </div>
+        <div style={{
+          backgroundColor: '#F5F5F5',
+          width: '24px',
+          height: '24px',
+          borderRadius: '4px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer'
+        }}
+        onClick={() => setShowProjectMenu(!showProjectMenu)}
+        >
+          <MdOutlineArrowForward style={{ fontSize: '16px', color: '#757575' }} />
         </div>
       </div>
+
+      {/* Project Menu Dropdown */}
+      {showProjectMenu && (
+        <div style={{
+          position: 'absolute',
+          right: '20px',
+          top: '70px',
+          backgroundColor: 'white',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+          borderRadius: '6px',
+          padding: '10px',
+          zIndex: 1000,
+          width: '200px'
+        }}>
+          <div style={{ padding: '8px 12px', cursor: 'pointer', borderBottom: '1px solid #f0f0f0' }}>Dashboard</div>
+          <div style={{ padding: '8px 12px', cursor: 'pointer', borderBottom: '1px solid #f0f0f0' }}>Projects</div>
+          <div style={{ padding: '8px 12px', cursor: 'pointer', borderBottom: '1px solid #f0f0f0' }}>Tasks</div>
+          <div style={{ padding: '8px 12px', cursor: 'pointer', borderBottom: '1px solid #f0f0f0' }}>Reports</div>
+          <div style={{ padding: '8px 12px', cursor: 'pointer' }}>Settings</div>
+        </div>
+      )}
 
       {/* 2. Statistics Cards Grid (First Row) */}
       <div className="stats-grid">

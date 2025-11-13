@@ -242,6 +242,64 @@ const SalesManagerOverview = () => {
             </Modal.Footer>
           </>
         );
+
+      case 'hotLead':
+        return (
+          <>
+            <Modal.Header closeButton>
+              <Modal.Title>Hot Lead Details</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              <p><strong>Name:</strong> {hotLead.name}</p>
+              <p><strong>Email:</strong> {hotLead.email}</p>
+              <p><strong>Phone:</strong> {hotLead.phone}</p>
+              <p><strong>Value:</strong> {hotLead.value}</p>
+              <p><strong>Source:</strong> {hotLead.source}</p>
+              <p><strong>Last Contact:</strong> {hotLead.lastContact}</p>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={closeModal}>Close</Button>
+              <Button variant="primary" onClick={() => { showNotification(`Creating proposal for ${hotLead.name}`); closeModal(); }}>
+                Create Proposal
+              </Button>
+            </Modal.Footer>
+          </>
+        );
+
+      case 'proposal':
+        return (
+          <>
+            <Modal.Header closeButton>
+              <Modal.Title>Create Proposal</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              <Form>
+                <Form.Group className="mb-3">
+                  <Form.Label>Client Name</Form.Label>
+                  <Form.Control defaultValue={hotLead.name} />
+                </Form.Group>
+                <Form.Group className="mb-3">
+                  <Form.Label>Project Value</Form.Label>
+                  <Form.Control defaultValue={hotLead.value} />
+                </Form.Group>
+                <Form.Group className="mb-3">
+                  <Form.Label>Project Description</Form.Label>
+                  <Form.Control as="textarea" rows={3} placeholder="Enter project details..." />
+                </Form.Group>
+                <Form.Group className="mb-3">
+                  <Form.Label>Timeline</Form.Label>
+                  <Form.Control placeholder="Estimated completion date" />
+                </Form.Group>
+              </Form>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={closeModal}>Cancel</Button>
+              <Button variant="primary" onClick={() => { showNotification(`Proposal sent to ${hotLead.name}`); closeModal(); }}>
+                Send Proposal
+              </Button>
+            </Modal.Footer>
+          </>
+        );
       
       default:
         return null;
@@ -252,7 +310,7 @@ const SalesManagerOverview = () => {
     <div style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif', backgroundColor: '#f8f9fa', padding: '20px', minHeight: '100vh' }}>
       {/* Notification */}
       {notification.show && (
-        <Alert variant={notification.variant} className="position-fixed" style={{ top: '20px', right: '20px', zIndex: 1000, minWidth: '300px' }} dismissible onClose={() => setNotification(prev => ({ ...prev, show: false }))}>
+        <Alert variant={notification.variant} className="position-fixed" style={{ top: '20px', right: '20px', zIndex: 9999, minWidth: '300px' }} dismissible onClose={() => setNotification(prev => ({ ...prev, show: false }))}>
           {notification.message}
         </Alert>
       )}
@@ -411,8 +469,8 @@ const SalesManagerOverview = () => {
             <div style={{ fontSize: '12px', color: '#6c757d' }}><strong>Last Contact:</strong> {hotLead.lastContact}</div>
           </div>
           <div style={{ display: 'flex', gap: '8px' }}>
-            <Button variant="warning" size="sm" style={{ fontSize: '12px' }} onClick={() => showNotification(`Marking ${hotLead.name} as hot lead`)}>Hot Lead</Button>
-            <Button variant="outline-primary" size="sm" style={{ fontSize: '12px' }} onClick={() => showNotification(`Creating proposal for ${hotLead.name}`)}>Proposal</Button>
+            <Button variant="warning" size="sm" style={{ fontSize: '12px' }} onClick={() => openModal('hotLead', hotLead)}>Hot Lead</Button>
+            <Button variant="outline-primary" size="sm" style={{ fontSize: '12px' }} onClick={() => openModal('proposal', hotLead)}>Proposal</Button>
           </div>
           <div style={{ display: 'flex', gap: '8px' }}>
             <div style={{ padding: '8px', borderRadius: '6px', backgroundColor: '#e9ecef', display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }} onClick={() => showNotification(`Initiating call to ${hotLead.name}`)}>

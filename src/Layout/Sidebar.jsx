@@ -22,6 +22,7 @@ import {
   faPercent,
   faPlay,
   faCheckCircle,
+  faCalendar,
   faBuilding, // Optional: for company icon
 } from "@fortawesome/free-solid-svg-icons";
 import "./Sidebar.css";
@@ -104,12 +105,15 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
     client: [
       { name: "Overview", icon: faUsers, path: "/client-dashboard" },
       { name: "Selections", icon: faBriefcase, path: "/client-selections" },
-      {
-        name: "Manage Users",
-        icon: faUsers,
-        path: "/client-schedules",
-      },
-      { name: "Settings", icon: faUserGear, path: "/client-payments" },
+      { name: "Schedule", icon: faCog, path: "/client-schedules" },
+
+      // {
+      //   name: "Manage Users",
+      //   icon: faUsers,
+      //   path: "/client-schedules",
+      // },
+      // { name: "Calendar", icon: faCalendar, path: "/client-calendar" },
+      { name: "Payments", icon: faCreditCard, path: "/client-payments" },
     ],
     owner: [
       { name: "Overview", icon: faUserTag, path: "/owner-dashboard" },

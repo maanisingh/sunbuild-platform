@@ -12,13 +12,14 @@ import {
   Col,
   Alert,
 } from "react-bootstrap";
-import { FaSearch, FaPlus, FaEye, FaPaperPlane } from "react-icons/fa";
+import { FaSearch, FaPlus, FaEye, FaPaperPlane, FaCalculator, FaArrowDown } from "react-icons/fa";
 
 const Invoice = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showViewModal, setShowViewModal] = useState(false);
   const [selectedBill, setSelectedBill] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [dateRange, setDateRange] = useState("Today"); // Added for date range selector
   const [bills, setBills] = useState([
     {
       id: 1,
@@ -29,7 +30,7 @@ const Invoice = () => {
       dueDate: "01/02/2024",
       status: "Pending Approval",
       statusType: "warning",
-      details: "Building materials for the foundation and structure of the new residential project.",
+      details: "Building materials for the foundation and structure of new residential project.",
       email: "billing@johnsonsupplies.com",
     },
     {
@@ -94,6 +95,19 @@ const Invoice = () => {
     { title: "Monthly Revenue", value: "$420,000", icon: "📈" },
     { title: "Monthly Expenses", value: "$185,000", icon: "📉" },
   ];
+
+  // Added handler for date range change
+  const handleDateRangeChange = (e) => {
+    setDateRange(e.target.value);
+    setNotification({
+      show: true,
+      message: `Date range changed to: ${e.target.value}`,
+      variant: "info",
+    });
+    setTimeout(() => {
+      setNotification({ show: false, message: "", variant: "success" });
+    }, 3000);
+  };
 
   // Filter bills based on search term
   const filteredBills = bills.filter(
@@ -188,13 +202,32 @@ const Invoice = () => {
         </Alert>
       )}
 
-      {/* Header */}
-      <div className="d-flex align-items-center mb-4">
-        <div
-          className="px-3 py-2 rounded"
-          style={{ backgroundColor: "#ffeec1", color: "#a66a00" }}
-        >
-          <strong>🔒 Vendor Billing Dashboard</strong>
+      {/* Header - Updated to match BookkeeperDashboard */}
+      <div className="d-flex justify-content-between align-items-center py-3 px-3 px-md-4 mb-3"
+           style={{
+             backgroundColor: '#FFF8E1',
+             border: '1px solid #FFE082',
+             borderRadius: '8px'
+           }}>
+        <div className="d-flex align-items-center gap-2">
+          <FaCalculator style={{ color: '#FF6F00' }} />
+          <span className="fw-bold" style={{ color: '#333' }}>Bookkeeper Dashboard</span>
+        </div>
+        <div className="d-flex align-items-center gap-3">
+          <select 
+            className="form-select form-select-sm" 
+            value={dateRange}
+            onChange={handleDateRangeChange}
+            style={{
+              maxWidth: '150px',
+              fontSize: '14px'
+            }}>
+            <option>Today</option>
+            <option>This Week</option>
+            <option>This Month</option>
+            <option>This Year</option>
+          </select>
+          <FaArrowDown style={{ color: '#757575', cursor: 'pointer' }} />
         </div>
       </div>
 
