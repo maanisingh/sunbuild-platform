@@ -148,11 +148,11 @@ function App() {
                   path="/subcontractor-dashboard"
                   element={<SubContractorDashboard />}
                 />
-                <Route path="/jobs-management" element={<JobDashboard />} />
+                <Route path="/jobs-management" element={<CeoJobs />} />
                 <Route path="/schedule-rfis" element={<ScheduleDashboard />} />
                 <Route path="/to-do" element={<ToDo />} />
                 <Route path="/owner/settings" element={<SettingOwer />} />
-                <Route path="/owner-jobs-management" element={<JobManagment />} />
+                {/* <Route path="/jobs-management" element={<JobManagment />} /> */}
                 <Route
                   path="/manage-users/permissions"
                   element={<Permissions />}
