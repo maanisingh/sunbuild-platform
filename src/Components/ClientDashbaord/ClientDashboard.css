@@ -13,10 +13,10 @@
 .cdash-header-section {
     background-color: #fff9e6;
     color: black;
-    padding: 1rem 0;
+    padding: 10px 0;
     margin-bottom: 2rem;
-    border: 1px solid grey;
-    border-radius: 13px;
+    /* border: 1px solid grey; */
+    border-radius: 15px;
 }
 
 /* .cdash-container {
