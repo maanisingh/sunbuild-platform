@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { FiDownload, FiPlus, FiEye, FiFileText, FiMoreHorizontal, FiX } from "react-icons/fi";
+import { FiDownload, FiPlus, FiFileText, FiMoreHorizontal, FiX, FiEdit, FiTrash2, FiShare } from "react-icons/fi";
+import { Modal, Button, Form, Card, Alert, Badge } from "react-bootstrap";
 
 const payments = [
   {
@@ -65,6 +66,7 @@ export default function BookKeeperPayments() {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [showInsightModal, setShowInsightModal] = useState(false);
+  const [showMoreOptionsModal, setShowMoreOptionsModal] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState(null);
   const [selectedInsight, setSelectedInsight] = useState(null);
   const [showNotification, setShowNotification] = useState(false);
@@ -81,8 +83,28 @@ export default function BookKeeperPayments() {
   };
 
   const handleMoreOptions = (payment) => {
-    setNotificationMessage(`More options for payment ${payment.ref}`);
+    setSelectedPayment(payment);
+    setShowMoreOptionsModal(true);
+  };
+
+  const handleEditPayment = () => {
+    setNotificationMessage(`Editing payment ${selectedPayment.ref}`);
     setShowNotification(true);
+    setShowMoreOptionsModal(false);
+    setTimeout(() => setShowNotification(false), 3000);
+  };
+
+  const handleDeletePayment = () => {
+    setNotificationMessage(`Payment ${selectedPayment.ref} deleted`);
+    setShowNotification(true);
+    setShowMoreOptionsModal(false);
+    setTimeout(() => setShowNotification(false), 3000);
+  };
+
+  const handleSharePayment = () => {
+    setNotificationMessage(`Payment ${selectedPayment.ref} shared`);
+    setShowNotification(true);
+    setShowMoreOptionsModal(false);
     setTimeout(() => setShowNotification(false), 3000);
   };
 
@@ -102,21 +124,21 @@ export default function BookKeeperPayments() {
   };
 
   return (
-    <div style={styles.page}>
+    <div className="container-fluid bg-light min-vh-100 p-4">
       {/* Notification */}
       {showNotification && (
-        <div style={styles.notification}>
+        <Alert variant="success" className="position-fixed top-0 end-0 m-3" style={{ zIndex: 1000 }}>
           {notificationMessage}
-        </div>
+        </Alert>
       )}
 
       {/* Header */}
-      <div style={styles.header}>
-        <span style={styles.headerBadge}>Bookkeeper Dashboard</span>
+      <div className="bg-warning bg-opacity-10 d-inline-block p-2 rounded mb-4">
+        <Badge bg="warning" text="dark" className="fw-semibold">Bookkeeper Dashboard</Badge>
       </div>
 
       {/* Summary Cards */}
-      <div style={styles.cardsContainer}>
+      <div className="row g-3 mb-5">
         <SummaryCard title="Outstanding AR" value="$72,250" icon="💲" />
         <SummaryCard title="Overdue Invoices" value="8" icon="⚠" />
         <SummaryCard title="Pending Bills" value="15" icon="📄" />
@@ -126,514 +148,263 @@ export default function BookKeeperPayments() {
       </div>
 
       {/* Payment Tracking */}
-      <div style={styles.paymentTracking}>
-        <div style={styles.paymentHeader}>
-          <h2 style={{ margin: 0 }}>Payment Tracking</h2>
-          <div>
-           <button style={styles.exportButton} onClick={handleExport}>
-  <FiDownload style={{ marginRight: 6 }} />
-  Export
-</button>
-            <button style={styles.createButton} onClick={handleCreateInvoice}>
-              <FiPlus style={{ marginRight: 6 }} />
-              Create Invoice
-            </button>
-          </div>
-        </div>
-
-        {payments.map((p, i) => (
-          <div key={i} style={styles.paymentCard}>
-            <div style={styles.paymentInfo}>
-              <p style={styles.paymentType}>{p.type}</p>
-              <p style={styles.paymentClient}>{p.client}</p>
-              <p style={styles.paymentDate}>{p.date}</p>
-              <p style={styles.paymentRef}>Ref: {p.ref}</p>
+      <Card className="mb-5 shadow-sm">
+        <Card.Body>
+          <div className="d-flex justify-content-between align-items-center mb-4">
+            <h2 className="mb-0">Payment Tracking</h2>
+            <div>
+              <Button variant="outline-secondary" className="me-2" onClick={handleExport}>
+                <FiDownload className="me-2" />
+                Export
+              </Button>
+              <Button variant="warning" onClick={handleCreateInvoice}>
+                <FiPlus className="me-2" />
+                Create Invoice
+              </Button>
             </div>
-            <div style={styles.paymentAmountSection}>
-              <p style={styles.paymentAmount}>{p.amount}</p>
-              <p style={styles.paymentMethod}>{p.method}</p>
-              <div style={styles.icons}>
-                <FiEye title="View" style={styles.icon} onClick={() => handleViewPayment(p)} />
-                <FiFileText title="Details" style={styles.icon} onClick={() => handleViewDetails(p)} />
-                <FiMoreHorizontal title="More" style={styles.icon} onClick={() => handleMoreOptions(p)} />
+          </div>
+
+          {payments.map((p, i) => (
+            <div key={i} className="border-top py-3">
+              <div className="row">
+                <div className="col-md-7">
+                  <p className="fw-semibold mb-1">{p.type}</p>
+                  <p className="mb-1">{p.client}</p>
+                  <p className="text-muted small mb-1">{p.date}</p>
+                  <p className="fst-italic text-muted small mb-0">Ref: {p.ref}</p>
+                </div>
+                <div className="col-md-5 text-md-end">
+                  <p className="fw-semibold mb-1">{p.amount}</p>
+                  <p className="text-muted small mb-2">{p.method}</p>
+                  <div className="d-flex justify-content-md-end gap-3 text-muted">
+                    <FiFileText title="Details" className="cursor-pointer" onClick={() => handleViewDetails(p)} />
+                    <FiMoreHorizontal title="More" className="cursor-pointer" onClick={() => handleMoreOptions(p)} />
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </Card.Body>
+      </Card>
 
       {/* Insights & Recommendations */}
-      <div style={styles.insightsContainer}>
-        <h3 style={{ marginBottom: 16 }}>AI Insights & Recommendations</h3>
-        <div style={styles.insightsGrid}>
-          {insights.map((insight, i) => (
-            <InsightCard
-              key={i}
-              type={insight.type}
-              title={insight.title}
-              detail={insight.detail}
-              action={insight.action}
-              onActionClick={() => handleInsightAction(insight)}
-            />
-          ))}
-        </div>
-      </div>
+      <Card className="shadow-sm">
+        <Card.Body>
+          <h3 className="mb-4">AI Insights & Recommendations</h3>
+          <div className="row g-3">
+            {insights.map((insight, i) => (
+              <InsightCard
+                key={i}
+                type={insight.type}
+                title={insight.title}
+                detail={insight.detail}
+                action={insight.action}
+                onActionClick={() => handleInsightAction(insight)}
+              />
+            ))}
+          </div>
+        </Card.Body>
+      </Card>
 
       {/* Payment Details Modal */}
-      {showPaymentModal && selectedPayment && (
-        <div style={styles.modalOverlay}>
-          <div style={styles.modal}>
-            <div style={styles.modalHeader}>
-              <h2>Payment Details</h2>
-              <FiX style={styles.closeIcon} onClick={() => setShowPaymentModal(false)} />
-            </div>
-            <div style={styles.modalContent}>
-              <div style={styles.detailRow}>
-                <span style={styles.detailLabel}>Payment Type:</span>
-                <span style={styles.detailValue}>{selectedPayment.type}</span>
+      <Modal show={showPaymentModal} onHide={() => setShowPaymentModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Payment Details</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {selectedPayment && (
+            <>
+              <div className="mb-3">
+                <strong>Payment Type:</strong> {selectedPayment.type}
               </div>
-              <div style={styles.detailRow}>
-                <span style={styles.detailLabel}>Client:</span>
-                <span style={styles.detailValue}>{selectedPayment.client}</span>
+              <div className="mb-3">
+                <strong>Client:</strong> {selectedPayment.client}
               </div>
-              <div style={styles.detailRow}>
-                <span style={styles.detailLabel}>Date:</span>
-                <span style={styles.detailValue}>{selectedPayment.date}</span>
+              <div className="mb-3">
+                <strong>Date:</strong> {selectedPayment.date}
               </div>
-              <div style={styles.detailRow}>
-                <span style={styles.detailLabel}>Amount:</span>
-                <span style={styles.detailValue}>{selectedPayment.amount}</span>
+              <div className="mb-3">
+                <strong>Amount:</strong> {selectedPayment.amount}
               </div>
-              <div style={styles.detailRow}>
-                <span style={styles.detailLabel}>Method:</span>
-                <span style={styles.detailValue}>{selectedPayment.method}</span>
+              <div className="mb-3">
+                <strong>Method:</strong> {selectedPayment.method}
               </div>
-              <div style={styles.detailRow}>
-                <span style={styles.detailLabel}>Reference:</span>
-                <span style={styles.detailValue}>{selectedPayment.ref}</span>
+              <div className="mb-3">
+                <strong>Reference:</strong> {selectedPayment.ref}
               </div>
-              <div style={styles.detailRow}>
-                <span style={styles.detailLabel}>Status:</span>
-                <span style={styles.detailValue}>{selectedPayment.status}</span>
+              <div className="mb-3">
+                <strong>Status:</strong> {selectedPayment.status}
               </div>
-              <div style={styles.detailRow}>
-                <span style={styles.detailLabel}>Details:</span>
-                <span style={styles.detailValue}>{selectedPayment.details}</span>
+              <div className="mb-3">
+                <strong>Details:</strong> {selectedPayment.details}
               </div>
-            </div>
-            <div style={styles.modalFooter}>
-              <button style={styles.modalButton} onClick={() => setShowPaymentModal(false)}>
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+            </>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowPaymentModal(false)}>
+            Close
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* More Options Modal */}
+      <Modal show={showMoreOptionsModal} onHide={() => setShowMoreOptionsModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Payment Options</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {selectedPayment && (
+            <>
+              <div className="mb-3">
+                <strong>Payment:</strong> {selectedPayment.ref} - {selectedPayment.client}
+              </div>
+              <div className="d-grid gap-2">
+                <Button variant="outline-primary" className="text-start" onClick={handleEditPayment}>
+                  <FiEdit className="me-2" />
+                  Edit Payment
+                </Button>
+                <Button variant="outline-primary" className="text-start" onClick={handleSharePayment}>
+                  <FiShare className="me-2" />
+                  Share Payment
+                </Button>
+                <Button variant="outline-danger" className="text-start" onClick={handleDeletePayment}>
+                  <FiTrash2 className="me-2" />
+                  Delete Payment
+                </Button>
+              </div>
+            </>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowMoreOptionsModal(false)}>
+            Cancel
+          </Button>
+        </Modal.Footer>
+      </Modal>
 
       {/* Insight Details Modal */}
-      {showInsightModal && selectedInsight && (
-        <div style={styles.modalOverlay}>
-          <div style={styles.modal}>
-            <div style={styles.modalHeader}>
-              <h2>{selectedInsight.title}</h2>
-              <FiX style={styles.closeIcon} onClick={() => setShowInsightModal(false)} />
-            </div>
-            <div style={styles.modalContent}>
-              <div style={styles.detailRow}>
-                <span style={styles.detailLabel}>Type:</span>
-                <span style={styles.detailValue}>{selectedInsight.type}</span>
+      <Modal show={showInsightModal} onHide={() => setShowInsightModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>{selectedInsight?.title}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {selectedInsight && (
+            <>
+              <div className="mb-3">
+                <strong>Type:</strong> {selectedInsight.type}
               </div>
-              <div style={styles.detailRow}>
-                <span style={styles.detailLabel}>Summary:</span>
-                <span style={styles.detailValue}>{selectedInsight.detail}</span>
+              <div className="mb-3">
+                <strong>Summary:</strong> {selectedInsight.detail}
               </div>
-              <div style={styles.detailRow}>
-                <span style={styles.detailLabel}>Details:</span>
-                <span style={styles.detailValue}>{selectedInsight.content}</span>
+              <div className="mb-3">
+                <strong>Details:</strong> {selectedInsight.content}
               </div>
-            </div>
-            <div style={styles.modalFooter}>
-              <button 
-                style={styles.modalButton} 
-                onClick={() => {
-                  setNotificationMessage(`${selectedInsight.action} completed successfully`);
-                  setShowNotification(true);
-                  setShowInsightModal(false);
-                  setTimeout(() => setShowNotification(false), 3000);
-                }}
-              >
-                {selectedInsight.action}
-              </button>
-              <button style={styles.modalButtonSecondary} onClick={() => setShowInsightModal(false)}>
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+            </>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button 
+            variant="warning" 
+            onClick={() => {
+              setNotificationMessage(`${selectedInsight.action} completed successfully`);
+              setShowNotification(true);
+              setShowInsightModal(false);
+              setTimeout(() => setShowNotification(false), 3000);
+            }}
+          >
+            {selectedInsight?.action}
+          </Button>
+          <Button variant="secondary" onClick={() => setShowInsightModal(false)}>
+            Close
+          </Button>
+        </Modal.Footer>
+      </Modal>
 
       {/* Create Invoice Modal */}
-      {showInvoiceModal && (
-        <div style={styles.modalOverlay}>
-          <div style={styles.modal}>
-            <div style={styles.modalHeader}>
-              <h2>Create New Invoice</h2>
-              <FiX style={styles.closeIcon} onClick={() => setShowInvoiceModal(false)} />
-            </div>
-            <div style={styles.modalContent}>
-              <div style={styles.formGroup}>
-                <label style={styles.formLabel}>Client Name</label>
-                <input type="text" style={styles.formInput} placeholder="Enter client name" />
-              </div>
-              <div style={styles.formGroup}>
-                <label style={styles.formLabel}>Project</label>
-                <input type="text" style={styles.formInput} placeholder="Enter project name" />
-              </div>
-              <div style={styles.formGroup}>
-                <label style={styles.formLabel}>Amount</label>
-                <input type="text" style={styles.formInput} placeholder="Enter amount" />
-              </div>
-              <div style={styles.formGroup}>
-                <label style={styles.formLabel}>Due Date</label>
-                <input type="date" style={styles.formInput} />
-              </div>
-              <div style={styles.formGroup}>
-                <label style={styles.formLabel}>Description</label>
-                <textarea style={styles.formTextarea} rows="4" placeholder="Enter invoice description"></textarea>
-              </div>
-            </div>
-            <div style={styles.modalFooter}>
-              <button style={styles.modalButtonSecondary} onClick={() => setShowInvoiceModal(false)}>
-                Cancel
-              </button>
-              <button 
-                style={styles.modalButton} 
-                onClick={() => {
-                  setNotificationMessage("Invoice created successfully");
-                  setShowNotification(true);
-                  setShowInvoiceModal(false);
-                  setTimeout(() => setShowNotification(false), 3000);
-                }}
-              >
-                Create Invoice
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <Modal show={showInvoiceModal} onHide={() => setShowInvoiceModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Create New Invoice</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Form>
+            <Form.Group className="mb-3">
+              <Form.Label>Client Name</Form.Label>
+              <Form.Control type="text" placeholder="Enter client name" />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Project</Form.Label>
+              <Form.Control type="text" placeholder="Enter project name" />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Amount</Form.Label>
+              <Form.Control type="text" placeholder="Enter amount" />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Due Date</Form.Label>
+              <Form.Control type="date" />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Description</Form.Label>
+              <Form.Control as="textarea" rows={4} placeholder="Enter invoice description" />
+            </Form.Group>
+          </Form>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowInvoiceModal(false)}>
+            Cancel
+          </Button>
+          <Button 
+            variant="warning" 
+            onClick={() => {
+              setNotificationMessage("Invoice created successfully");
+              setShowNotification(true);
+              setShowInvoiceModal(false);
+              setTimeout(() => setShowNotification(false), 3000);
+            }}
+          >
+            Create Invoice
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </div>
   );
 }
 
 function SummaryCard({ title, value, icon, trend }) {
   const trendSymbol = trend === "up" ? "↑" : trend === "down" ? "↓" : "";
-  const trendColor = trend === "up" ? "#16a34a" : trend === "down" ? "#dc2626" : "transparent";
+  const trendColor = trend === "up" ? "text-success" : trend === "down" ? "text-danger" : "";
 
   return (
-    <div style={styles.summaryCard}>
-      <div style={styles.summaryIcon}>{icon}</div>
-      <p style={styles.summaryTitle}>{title}</p>
-      <p style={styles.summaryValue}>
-        {value} {trend && <span style={{ color: trendColor, fontWeight: "bold" }}>{trendSymbol}</span>}
-      </p>
+    <div className="col-md-6 col-lg-4 col-xl-2">
+      <Card className="h-100 shadow-sm">
+        <Card.Body className="d-flex flex-column align-items-start">
+          <div className="fs-4 mb-2">{icon}</div>
+          <p className="text-muted small mb-1">{title}</p>
+          <p className="fs-5 fw-semibold mb-0">
+            {value} {trend && <span className={trendColor + " fw-bold"}>{trendSymbol}</span>}
+          </p>
+        </Card.Body>
+      </Card>
     </div>
   );
 }
 
 function InsightCard({ type, title, detail, action, onActionClick }) {
-  const borderColors = {
-    high: "#dc2626",
-    medium: "#16a34a",
-    new: "#2563eb",
-  };
-  const textColors = {
-    high: "#b91c1c",
-    medium: "#15803d",
-    new: "#1d4ed8",
-  };
+  const borderVariant = type === "high" ? "danger" : type === "medium" ? "success" : "primary";
+  const textVariant = type === "high" ? "danger" : type === "medium" ? "success" : "primary";
 
   return (
-    <div style={{ ...styles.insightCard, borderColor: borderColors[type], color: textColors[type] }}>
-      <p style={{ fontWeight: "bold", marginBottom: 8 }}>{title}</p>
-      <p style={{ marginBottom: 12 }}>{detail}</p>
-      <button 
-        style={{ ...styles.insightButton, color: textColors[type] }} 
-        onClick={onActionClick}
-      >
-        {action}
-      </button>
+    <div className="col-md-6 col-lg-4">
+      <Card border={borderVariant} className={`h-100 text-${textVariant}`}>
+        <Card.Body>
+          <p className="fw-bold mb-2">{title}</p>
+          <p className="mb-3">{detail}</p>
+          <Button variant="link" className={`text-${textVariant} p-0 text-decoration-none fw-semibold`} onClick={onActionClick}>
+            {action}
+          </Button>
+        </Card.Body>
+      </Card>
     </div>
   );
 }
-
-const styles = {
-  page: {
-    fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-    backgroundColor: "#f9fafb",
-    minHeight: "100vh",
-    padding: 20,
-  },
-  header: {
-    backgroundColor: "#fff7ed",
-    padding: 10,
-    borderRadius: 8,
-    marginBottom: 24,
-    display: "inline-block",
-  },
-  headerBadge: {
-    backgroundColor: "#f97316",
-    color: "white",
-    fontWeight: "600",
-    padding: "6px 12px",
-    borderRadius: 6,
-    fontSize: 14,
-  },
-  cardsContainer: {
-    display: "flex",
-    flexWrap: "wrap",
-    gap: 16,
-    marginBottom: 32,
-  },
-  summaryCard: {
-    flex: "1 1 calc(16% - 16px)",
-    backgroundColor: "white",
-    padding: 16,
-    borderRadius: 12,
-    boxShadow: "0 1px 4px rgb(0 0 0 / 0.1)",
-    minWidth: 140,
-    textAlign: "left",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-start",
-  },
-  summaryIcon: {
-    fontSize: 24,
-    marginBottom: 8,
-  },
-  summaryTitle: {
-    fontSize: 14,
-    color: "#6b7280",
-    marginBottom: 4,
-  },
-  summaryValue: {
-    fontSize: 20,
-    fontWeight: "600",
-  },
-  paymentTracking: {
-    backgroundColor: "white",
-    borderRadius: 12,
-    padding: 24,
-    boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-    marginBottom: 32,
-  },
-  paymentHeader: {
-    display: "flex",
-    justifyContent: "space-between",
-    marginBottom: 16,
-    flexWrap: "wrap",
-    alignItems: "center",
-  },
-  exportButton: {
-    border: "1px solid #d1d5db",
-    backgroundColor: "white",
-    color: "#374151",
-    padding: "8px 16px",
-    borderRadius: 6,
-    cursor: "pointer",
-    fontWeight: "600",
-    display: "inline-flex",
-    alignItems: "center",
-    marginRight: 10,
-  },
-  createButton: {
-    backgroundColor: "#fbbf24",
-    border: "none",
-    padding: "8px 16px",
-    borderRadius: 6,
-    cursor: "pointer",
-    fontWeight: "600",
-    display: "inline-flex",
-    alignItems: "center",
-    color: "white",
-  },
-  paymentCard: {
-    borderTop: "1px solid #e5e7eb",
-    display: "flex",
-    justifyContent: "space-between",
-    padding: "16px 0",
-    flexWrap: "wrap",
-  },
-  paymentInfo: {
-    flex: "1 1 60%",
-  },
-  paymentType: {
-    fontWeight: "600",
-    margin: "0 0 4px 0",
-  },
-  paymentClient: {
-    margin: "0 0 4px 0",
-  },
-  paymentDate: {
-    margin: "0 0 4px 0",
-    color: "#6b7280",
-    fontSize: 12,
-  },
-  paymentRef: {
-    margin: 0,
-    fontStyle: "italic",
-    color: "#9ca3af",
-    fontSize: 12,
-  },
-  paymentAmountSection: {
-    flex: "1 1 30%",
-    textAlign: "right",
-  },
-  paymentAmount: {
-    fontWeight: "600",
-    margin: "0 0 4px 0",
-  },
-  paymentMethod: {
-    margin: "0 0 8px 0",
-    color: "#6b7280",
-    fontSize: 12,
-  },
-  icons: {
-    display: "flex",
-    justifyContent: "flex-end",
-    gap: 12,
-    color: "#6b7280",
-  },
-  icon: {
-    cursor: "pointer",
-    fontSize: 18,
-  },
-  insightsContainer: {
-    backgroundColor: "white",
-    borderRadius: 12,
-    padding: 24,
-    boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-  },
-  insightsGrid: {
-    display: "flex",
-    gap: 16,
-    flexWrap: "wrap",
-  },
-  insightCard: {
-    borderWidth: 2,
-    borderStyle: "solid",
-    borderRadius: 12,
-    padding: 16,
-    flex: "1 1 30%",
-    minWidth: 240,
-  },
-  insightButton: {
-    background: "none",
-    border: "none",
-    cursor: "pointer",
-    fontWeight: "600",
-    textDecoration: "underline",
-    padding: 0,
-  },
-  modalOverlay: {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    zIndex: 1000,
-  },
-  modal: {
-    backgroundColor: "white",
-    borderRadius: 8,
-    width: "90%",
-    maxWidth: "600px",
-    maxHeight: "80vh",
-    overflow: "auto",
-  },
-  modalHeader: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: "16px 20px",
-    borderBottom: "1px solid #e5e7eb",
-  },
-  closeIcon: {
-    cursor: "pointer",
-    fontSize: 20,
-  },
-  modalContent: {
-    padding: "20px",
-  },
-  detailRow: {
-    display: "flex",
-    marginBottom: "12px",
-  },
-  detailLabel: {
-    fontWeight: "600",
-    width: "120px",
-    flexShrink: 0,
-  },
-  detailValue: {
-    flex: 1,
-  },
-  modalFooter: {
-    display: "flex",
-    justifyContent: "flex-end",
-    padding: "16px 20px",
-    borderTop: "1px solid #e5e7eb",
-  },
-  modalButton: {
-    backgroundColor: "#fbbf24",
-    border: "none",
-    padding: "8px 16px",
-    borderRadius: 6,
-    cursor: "pointer",
-    fontWeight: "600",
-    marginLeft: "10px",
-  },
-  modalButtonSecondary: {
-    backgroundColor: "white",
-    border: "1px solid #d1d5db",
-    color: "#374151",
-    padding: "8px 16px",
-    borderRadius: 6,
-    cursor: "pointer",
-    fontWeight: "600",
-  },
-  formGroup: {
-    marginBottom: "16px",
-  },
-  formLabel: {
-    display: "block",
-    marginBottom: "6px",
-    fontWeight: "600",
-  },
-  formInput: {
-    width: "100%",
-    padding: "8px 12px",
-    border: "1px solid #d1d5db",
-    borderRadius: 6,
-  },
-  formTextarea: {
-    width: "100%",
-    padding: "8px 12px",
-    border: "1px solid #d1d5db",
-    borderRadius: 6,
-    resize: "vertical",
-  },
-  notification: {
-    position: "fixed",
-    top: "20px",
-    right: "20px",
-    backgroundColor: "#10b981",
-    color: "white",
-    padding: "12px 20px",
-    borderRadius: "6px",
-    boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-    zIndex: 1000,
-  },
-};
