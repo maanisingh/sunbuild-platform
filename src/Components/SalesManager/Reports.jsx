@@ -44,7 +44,7 @@ const Reports = () => {
   };
 
   const handleViewAllInsights = () => {
-    showNotification('Opening all insights...');
+    openModal('allInsights');
   };
 
   const handleHeaderDropdown = () => {
@@ -75,8 +75,8 @@ const Reports = () => {
             <Modal.Body>
               <div className="mb-3">
                 <h5>Current Value: {modalData?.value}</h5>
-                <p>Growth: <span style={{ color: '#4CAF50' }}>{modalData?.growth}</span></p>
-                <p>Trend: <span style={{ color: '#4CAF50' }}>{modalData?.trend}</span></p>
+                <p>Growth: <span className="text-success">{modalData?.growth}</span></p>
+                <p>Trend: <span className="text-success">{modalData?.trend}</span></p>
               </div>
               <div className="d-flex gap-2">
                 <Button variant="primary" onClick={() => handleViewFullReport()}>
@@ -124,86 +124,120 @@ const Reports = () => {
           </>
         );
       
+      case 'allInsights':
+        return (
+          <>
+            <Modal.Header closeButton>
+              <Modal.Title>All AI Insights & Recommendations</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              <div className="d-flex flex-column gap-3">
+                {[
+                  {
+                    icon: <FaExclamationTriangle size={14} color="#FF5722" />,
+                    label: "Quality Risk",
+                    badge: "HIGH",
+                    description: "Weather conditions may impact concrete",
+                    action: "View Details",
+                    bgColor: "#FFEBEE",
+                    badgeColor: "#FF5722",
+                    recommendations: ["Check weather forecast daily", "Prepare protective coverings", "Schedule backup concrete delivery"]
+                  },
+                  {
+                    icon: <FaMoneyBill size={14} color="#4CAF50" />,
+                    label: "Deposits",
+                    badge: "MEDIUM",
+                    description: "$240k in client deposits expected",
+                    action: "Process",
+                    bgColor: "#E8F5E9",
+                    badgeColor: "#4CAF50",
+                    recommendations: ["Verify bank account information", "Send deposit reminders", "Update project budgets"]
+                  },
+                  {
+                    icon: <FaFolder size={14} color="#607D8B" />,
+                    label: "Documents",
+                    badge: "NEW",
+                    description: "3 permit applications require",
+                    action: "Review",
+                    bgColor: "#E3F2FD",
+                    badgeColor: "#607D8B",
+                    recommendations: ["Check application completeness", "Verify all signatures", "Schedule submission"]
+                  }
+                ].map((insight, index) => (
+                  <Card key={index} className="h-100" style={{ backgroundColor: insight.bgColor }}>
+                    <Card.Body className="d-flex align-items-center gap-3">
+                      <div className="bg-white rounded-circle d-flex align-items-center justify-content-center" style={{ width: '40px', height: '40px' }}>
+                        {insight.icon}
+                      </div>
+                      <div className="flex-1">
+                        <div className="d-flex align-items-center gap-2 mb-2">
+                          <strong className="text-dark">{insight.label}</strong>
+                          <Badge bg="" style={{ backgroundColor: insight.badgeColor, color: 'white' }}>{insight.badge}</Badge>
+                        </div>
+                        <p className="mb-2 text-secondary">{insight.description}</p>
+                        <Button 
+                          variant="link" 
+                          className="p-0 text-decoration-none text-primary" 
+                          onClick={() => {
+                            setModalType('insight');
+                            setModalData(insight);
+                          }}
+                        >
+                          {insight.action}
+                        </Button>
+                      </div>
+                    </Card.Body>
+                  </Card>
+                ))}
+              </div>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={closeModal}>Close</Button>
+            </Modal.Footer>
+          </>
+        );
+      
       default:
         return null;
     }
   };
 
   return (
-    <Container fluid style={{ padding: '20px', fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>
+    <Container fluid className="p-3" style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>
       {/* Notification */}
       {notification.show && (
         <Alert 
           variant={notification.variant} 
-          className="position-fixed" 
-          style={{ 
-            top: '20px', 
-            right: '20px', 
-            zIndex: 1000, 
-            minWidth: '300px' 
-          }}
+          className="position-fixed top-0 end-0 m-3" 
+          style={{ zIndex: 9999 }} 
+          dismissible 
           onClose={() => setNotification(prev => ({ ...prev, show: false }))}
-          dismissible
         >
           {notification.message}
         </Alert>
       )}
 
       {/* Header */}
-      <div style={{
-        backgroundColor: '#FFF8E1',
-        padding: '10px 15px',
-        borderRadius: '8px',
-        marginBottom: '20px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div style={{
-            backgroundColor: '#9C27B0',
-            width: '24px',
-            height: '24px',
-            borderRadius: '4px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'white',
-            fontSize: '12px'
-          }}>
-            S
-          </div>
-          <span style={{ fontWeight: '600', color: '#333' }}>Sales Management</span>
+      <div className="bg-warning bg-opacity-10 rounded p-2 mb-3 d-flex justify-content-between align-items-center">
+        <div className="d-flex align-items-center gap-2">
+          <div className="bg-purple text-white rounded d-flex align-items-center justify-content-center" style={{ width: '24px', height: '24px', fontSize: '12px' }}>S</div>
+          <span className="fw-semibold">Sales Management</span>
         </div>
-        <div style={{ position: 'relative' }}>
-          <div style={{
-            backgroundColor: '#F5F5F5',
-            borderRadius: '4px',
-            width: '24px',
-            height: '24px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer'
-          }} onClick={handleHeaderDropdown}>
+        <div className="position-relative">
+          <div 
+            className="bg-light rounded d-flex align-items-center justify-content-center" 
+            style={{ width: '24px', height: '24px', cursor: 'pointer' }} 
+            onClick={handleHeaderDropdown}
+          >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#666" strokeWidth="2">
               <path d="M6 9l6 6 6-6" />
             </svg>
           </div>
           {showHeaderDropdown && (
-            <div style={{
-              position: 'absolute',
-              top: '30px',
-              right: '0',
-              backgroundColor: 'white',
-              borderRadius: '4px',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-              zIndex: 100,
-              minWidth: '150px'
-            }}>
-              <div style={{ padding: '8px 12px', cursor: 'pointer', fontSize: '14px' }} onClick={() => showNotification("Opening profile...")}>Profile</div>
-              <div style={{ padding: '8px 12px', cursor: 'pointer', fontSize: '14px' }} onClick={() => showNotification("Opening settings...")}>Settings</div>
-              <div style={{ padding: '8px 12px', cursor: 'pointer', fontSize: '14px' }} onClick={() => showNotification("Logging out...")}>Logout</div>
+            <div className="position-absolute top-100 end-0 bg-white rounded shadow" style={{ zIndex: 100, minWidth: '150px' }}>
+              <div className="p-2 cursor-pointer" onClick={() => showNotification("Opening profile...")}>Profile</div>
+              <div className="p-2 cursor-pointer" onClick={() => showNotification("Opening settings...")}>Settings</div>
+              <div className="p-2 cursor-pointer" onClick={() => showNotification("Logging out...")}>Logout</div>
             </div>
           )}
         </div>
@@ -220,34 +254,20 @@ const Reports = () => {
           { icon: <FaChartLine size={20} color="#FF5722" />, title: "Revenue", value: "$850K", growth: "+11.01%", trend: "↑" }
         ].map((item, index) => (
           <Col key={index} xs={6} sm={4} md={2}>
-            <Card style={{
-              border: 'none',
-              borderRadius: '12px',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-              padding: '15px',
-              backgroundColor: '#FAFAFA',
-              cursor: 'pointer'
-            }} onClick={() => handleMetricClick(item)}>
-              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '8px' }}>
-                <div style={{
-                  backgroundColor: '#F5F5F5',
-                  borderRadius: '50%',
-                  width: '40px',
-                  height: '40px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginRight: '10px'
-                }}>
-                  {item.icon}
+            <Card className="h-100 shadow-sm border-0" style={{ backgroundColor: '#FAFAFA', cursor: 'pointer' }} onClick={() => handleMetricClick(item)}>
+              <Card.Body className="d-flex flex-column justify-content-between">
+                <div className="d-flex align-items-center mb-2">
+                  <div className="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style={{ width: '40px', height: '40px' }}>
+                    {item.icon}
+                  </div>
                 </div>
-              </div>
-              <div style={{ fontSize: '12px', color: '#666', marginBottom: '4px' }}>{item.title}</div>
-              <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#333' }}>{item.value}</div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
-                <span style={{ fontSize: '12px', color: '#4CAF50' }}>{item.growth}</span>
-                <span style={{ fontSize: '14px', color: '#4CAF50' }}>{item.trend}</span>
-              </div>
+                <div className="small text-secondary mb-1">{item.title}</div>
+                <div className="fs-5 fw-bold">{item.value}</div>
+                <div className="d-flex justify-content-between align-items-center mt-1">
+                  <span className="small text-success">{item.growth}</span>
+                  <span className="text-success">{item.trend}</span>
+                </div>
+              </Card.Body>
             </Card>
           </Col>
         ))}
@@ -257,83 +277,40 @@ const Reports = () => {
       <Row className="g-3 mb-4">
         {/* Sales Performance Card */}
         <Col xs={12} lg={6}>
-          <Card style={{
-            border: 'none',
-            borderRadius: '12px',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-            padding: '20px',
-            height: '100%'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-              <h5 style={{ 
-                fontWeight: '600', 
-                color: '#333', 
-                marginBottom: '0',
-                fontSize: '14px'
-              }}>Sales Performance</h5>
+          <Card className="h-100 shadow-sm border-0" style={{ padding: '20px' }}>
+            <div className="d-flex justify-content-between align-items-center mb-3">
+              <h5 className="mb-0 fw-semibold">Sales Performance</h5>
               <Button variant="outline-secondary" size="sm" onClick={() => handleExportReport('Sales Performance')}>
                 <FaDownload className="me-1" /> Export
               </Button>
             </div>
             
             {/* Last Month Sales */}
-            <div style={{ marginBottom: '20px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '5px' }}>
-                <span style={{ fontWeight: '600', fontSize: '13px', color: '#333' }}>Last Month Sales</span>
-                <span style={{ fontSize: '13px', color: '#333' }}>$1,200,000</span>
+            <div className="mb-3">
+              <div className="d-flex justify-content-between mb-1">
+                <span className="fw-semibold small">Last Month Sales</span>
+                <span>$1,200,000</span>
               </div>
-              <div style={{ 
-                height: '8px', 
-                backgroundColor: '#E0E0E0', 
-                borderRadius: '4px', 
-                overflow: 'hidden',
-                marginBottom: '5px'
-              }}>
-                <div style={{ 
-                  height: '100%', 
-                  backgroundColor: '#FF9800', 
-                  width: '71%', 
-                  borderRadius: '4px 0 0 4px'
-                }}></div>
-                <div style={{ 
-                  height: '100%', 
-                  backgroundColor: '#9C27B0', 
-                  width: '29%', 
-                  borderRadius: '0 4px 4px 0'
-                }}></div>
+              <div className="progress mb-1" style={{ height: '8px' }}>
+                <div className="progress-bar bg-warning" style={{ width: '71%' }}></div>
+                <div className="progress-bar" style={{ width: '29%', backgroundColor: '#9C27B0' }}></div>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#666' }}>
+              <div className="d-flex justify-content-between small text-secondary">
                 <span>$850,000</span>
                 <span>71% of Target</span>
               </div>
             </div>
             
             {/* Lead Conversion */}
-            <div style={{ marginBottom: '20px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '5px' }}>
-                <span style={{ fontWeight: '600', fontSize: '13px', color: '#333' }}>Lead Conversion</span>
+            <div className="mb-3">
+              <div className="d-flex justify-content-between mb-1">
+                <span className="fw-semibold small">Lead Conversion</span>
               </div>
-              <div style={{ 
-                height: '8px', 
-                backgroundColor: '#E0E0E0', 
-                borderRadius: '4px', 
-                overflow: 'hidden',
-                marginBottom: '5px'
-              }}>
-                <div style={{ 
-                  height: '100%', 
-                  backgroundColor: '#FF9800', 
-                  width: '68%', 
-                  borderRadius: '4px 0 0 4px'
-                }}></div>
-                <div style={{ 
-                  height: '100%', 
-                  backgroundColor: '#9C27B0', 
-                  width: '32%', 
-                  borderRadius: '0 4px 4px 0'
-                }}></div>
+              <div className="progress mb-1" style={{ height: '8px' }}>
+                <div className="progress-bar bg-warning" style={{ width: '68%' }}></div>
+                <div className="progress-bar" style={{ width: '32%', backgroundColor: '#9C27B0' }}></div>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#666' }}>
+              <div className="d-flex justify-content-between small text-secondary">
                 <span>Any number</span>
                 <span>68% of Target</span>
               </div>
@@ -341,30 +318,14 @@ const Reports = () => {
             
             {/* Proposal */}
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '5px' }}>
-                <span style={{ fontWeight: '600', fontSize: '13px', color: '#333' }}>Proposal</span>
+              <div className="d-flex justify-content-between mb-1">
+                <span className="fw-semibold small">Proposal</span>
               </div>
-              <div style={{ 
-                height: '8px', 
-                backgroundColor: '#E0E0E0', 
-                borderRadius: '4px', 
-                overflow: 'hidden',
-                marginBottom: '5px'
-              }}>
-                <div style={{ 
-                  height: '100%', 
-                  backgroundColor: '#FF9800', 
-                  width: '50%', 
-                  borderRadius: '4px 0 0 4px'
-                }}></div>
-                <div style={{ 
-                  height: '100%', 
-                  backgroundColor: '#9C27B0', 
-                  width: '50%', 
-                  borderRadius: '0 4px 4px 0'
-                }}></div>
+              <div className="progress mb-1" style={{ height: '8px' }}>
+                <div className="progress-bar bg-warning" style={{ width: '50%' }}></div>
+                <div className="progress-bar" style={{ width: '50%', backgroundColor: '#9C27B0' }}></div>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#666' }}>
+              <div className="d-flex justify-content-between small text-secondary">
                 <span>16</span>
                 <span>50% Converted</span>
               </div>
@@ -374,41 +335,16 @@ const Reports = () => {
 
         {/* Lead Source Card */}
         <Col xs={12} lg={6}>
-          <Card style={{
-            border: 'none',
-            borderRadius: '12px',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-            padding: '20px',
-            height: '100%'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-              <h5 style={{ 
-                fontWeight: '600', 
-                color: '#333', 
-                marginBottom: '0',
-                fontSize: '14px'
-              }}>Lead Source</h5>
+          <Card className="h-100 shadow-sm border-0" style={{ padding: '20px' }}>
+            <div className="d-flex justify-content-between align-items-center mb-3">
+              <h5 className="mb-0 fw-semibold">Lead Source</h5>
               <Button variant="outline-secondary" size="sm" onClick={() => handleExportReport('Lead Source')}>
                 <FaDownload className="me-1" /> Export
               </Button>
             </div>
             
-            <div style={{ 
-              position: 'relative', 
-              width: '100%', 
-              height: '250px', 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: 'center'
-            }}>
-              <div style={{ 
-                width: '200px', 
-                height: '200px', 
-                position: 'relative',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
+            <div className="position-relative w-100 d-flex align-items-center justify-content-center" style={{ height: '250px' }}>
+              <div className="position-relative" style={{ width: '200px', height: '200px' }}>
                 {/* Pie Chart using SVG with exact positioning */}
                 <svg width="200" height="200" viewBox="0 0 200 200">
                   {/* Website segment (red) - 12.4% */}
@@ -473,29 +409,15 @@ const Reports = () => {
       </Row>
 
       {/* AI Insights & Recommendations */}
-      <div style={{ 
-        backgroundColor: 'white', 
-        borderRadius: '12px', 
-        padding: '20px', 
-        boxShadow: '0 2px 8px rgba(0,0,0,0.05)' 
-      }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-          <h5 style={{ 
-            fontWeight: '600', 
-            color: '#333', 
-            marginBottom: '0',
-            fontSize: '14px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px'
-          }}>
-            <FaPlay size={16} color="#607D8B" />
-            AI Insights & Recommendations
+      <Card className="shadow-sm border-0" style={{ padding: '20px' }}>
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <h5 className="mb-0 fw-semibold d-flex align-items-center gap-2">
+            <FaPlay size={16} color="#607D8B" /> AI Insights & Recommendations
           </h5>
-          <span style={{ fontSize: '12px', color: '#64B5F6', cursor: 'pointer' }} onClick={handleViewAllInsights}>View All</span>
+          <span className="text-primary cursor-pointer" onClick={handleViewAllInsights}>View All</span>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+        <div className="d-flex flex-wrap gap-2">
           {[
             {
               icon: <FaExclamationTriangle size={14} color="#FF5722" />,
@@ -528,7 +450,7 @@ const Reports = () => {
               recommendations: ["Check application completeness", "Verify all signatures", "Schedule submission"]
             }
           ].map((insight, index) => (
-            <div key={index} style={{
+            <div key={index} className="flex-fill" style={{
               backgroundColor: insight.bgColor,
               borderRadius: '8px',
               padding: '10px',
@@ -536,45 +458,27 @@ const Reports = () => {
               alignItems: 'center',
               gap: '8px',
               minWidth: '250px',
-              flex: '1 1 auto',
               cursor: 'pointer'
             }} onClick={() => handleInsightClick(insight)}>
-              <div style={{
-                backgroundColor: 'white',
-                borderRadius: '50%',
-                width: '28px',
-                height: '28px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
+              <div className="bg-white rounded-circle d-flex align-items-center justify-content-center" style={{ width: '28px', height: '28px' }}>
                 {insight.icon}
               </div>
-              <div style={{ flex: '1', overflow: 'hidden' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                  <span style={{ fontSize: '12px', fontWeight: '600', color: '#333' }}>{insight.label}</span>
-                  <Badge 
-                    bg="" 
-                    style={{
-                      backgroundColor: insight.badgeColor,
-                      color: 'white',
-                      fontSize: '10px',
-                      padding: '2px 6px',
-                      borderRadius: '4px'
-                    }}
-                  >
+              <div className="flex-1 overflow-hidden">
+                <div className="d-flex align-items-center gap-2 mb-1">
+                  <span className="fw-semibold small">{insight.label}</span>
+                  <Badge bg="" style={{ backgroundColor: insight.badgeColor, color: 'white', fontSize: '10px' }}>
                     {insight.badge}
                   </Badge>
                 </div>
-                <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px' }}>{insight.description}</div>
-                <span style={{ fontSize: '11px', color: '#64B5F6', textDecoration: 'underline', fontWeight: '500' }}>
+                <div className="small text-secondary mb-1">{insight.description}</div>
+                <span className="text-primary text-decoration-none small" style={{ cursor: 'pointer' }}>
                   {insight.action}
                 </span>
               </div>
             </div>
           ))}
         </div>
-      </div>
+      </Card>
 
       {/* Universal Modal */}
       <Modal show={showModal} onHide={closeModal} centered>

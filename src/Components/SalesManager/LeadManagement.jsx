@@ -236,7 +236,7 @@ const LeadManagement = () => {
     <div style={{ padding: '20px', backgroundColor: '#f8f9fa', fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>
       {/* Notification */}
       {show.notification && (
-        <Alert variant={notification.variant} className="position-fixed" style={{ top: '20px', right: '20px', zIndex: 1000, minWidth: '300px' }} dismissible onClose={() => setShow(prev => ({ ...prev, notification: false }))}>
+        <Alert variant={notification.variant} className="position-fixed" style={{ top: '20px', right: '20px', zIndex: 9999, minWidth: '300px' }} dismissible onClose={() => setShow(prev => ({ ...prev, notification: false }))}>
           {notification.message}
         </Alert>
       )}
