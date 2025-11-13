@@ -782,7 +782,9 @@ const CeoDashboard = () => {
       boxShadow: '0 10px 25px rgba(0, 0, 0, 0.1)',
       overflow: 'hidden',
       position: 'relative', // Added to ensure proper positioning
-      margin: '20px 0' // Added margin for better visibility on small screens
+      margin: '20px 0', // Added margin for better visibility on small screens
+      // Responsive height based on viewport
+      maxHeight: '90vh' // Maximum height is 90% of viewport height
     },
     modalHeader: {
       padding: '24px',
@@ -805,7 +807,10 @@ const CeoDashboard = () => {
     },
     modalBody: {
       padding: '24px',
-      backgroundColor: 'white'
+      backgroundColor: 'white',
+      // Responsive height based on viewport
+      maxHeight: 'calc(90vh - 140px)', // Account for header and footer
+      overflowY: 'auto' // Make body scrollable if content is too long
     },
     modalFooter: {
       padding: '16px 24px',
@@ -1001,6 +1006,80 @@ const CeoDashboard = () => {
     taskStatLabel: {
       fontSize: '12px',
       color: '#718096'
+    },
+    // Responsive styles for different screen sizes
+    '@media (max-width: 1200px)': {
+      mainGrid: {
+        gridTemplateColumns: 'repeat(2, 1fr)',
+      },
+      bottomGrid: {
+        gridTemplateColumns: '1fr',
+      },
+      ganttTaskRow: {
+        gridTemplateColumns: '250px 1fr',
+      }
+    },
+    '@media (max-width: 768px)': {
+      container: {
+        padding: '16px',
+      },
+      statsGrid: {
+        gridTemplateColumns: 'repeat(2, 1fr)',
+        gap: '12px',
+      },
+      mainGrid: {
+        gridTemplateColumns: '1fr',
+        gap: '16px',
+      },
+      modalContent: {
+        width: '95%',
+        margin: '10px 0',
+        maxHeight: '95vh',
+      },
+      modalBody: {
+        maxHeight: 'calc(95vh - 140px)',
+      },
+      ganttTaskRow: {
+        gridTemplateColumns: '1fr',
+        gap: '8px',
+      },
+      ganttTaskInfo: {
+        marginBottom: '8px',
+      },
+      ganttTaskTimeline: {
+        height: '24px',
+      }
+    },
+    '@media (max-width: 480px)': {
+      container: {
+        padding: '12px',
+      },
+      statsGrid: {
+        gridTemplateColumns: '1fr',
+      },
+      header: {
+        padding: '12px 16px',
+      },
+      card: {
+        padding: '16px',
+      },
+      modalContent: {
+        width: '98%',
+        margin: '5px 0',
+        maxHeight: '98vh',
+      },
+      modalBody: {
+        maxHeight: 'calc(98vh - 140px)',
+      },
+      modalHeader: {
+        padding: '16px',
+      },
+      modalTitle: {
+        fontSize: '18px',
+      },
+      formGroup: {
+        marginBottom: '16px',
+      }
     }
   };
 
@@ -1085,7 +1164,7 @@ const CeoDashboard = () => {
                 View All
               </button>
               <button 
-                style={{...styles.button, ...styles.Button}}
+                style={{...styles.button, ...styles.primaryButton}}
                 onClick={() => setShowAddTodoModal(true)}
               >
                 Add New
