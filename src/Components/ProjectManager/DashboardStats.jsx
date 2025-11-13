@@ -178,7 +178,7 @@ const DashboardStats = () => {
       </Row>
 
       {/* Change Orders Section */}
-      <Card style={{
+      {/* <Card style={{
         border: 'none',
         boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
         borderRadius: '12px',
@@ -367,7 +367,7 @@ const DashboardStats = () => {
             </div>
           </div>
         </Card>
-      </Card>
+      </Card> */}
 
       {/* AI Insights & Recommendations Section */}
       <div style={{
