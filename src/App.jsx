@@ -152,7 +152,7 @@ function App() {
                 <Route path="/schedule-rfis" element={<ScheduleDashboard />} />
                 <Route path="/to-do" element={<ToDo />} />
                 <Route path="/owner/settings" element={<SettingOwer />} />
-                {/* <Route path="/jobs-management" element={<JobManagment />} /> */}
+                <Route path="/owner-jobs-management" element={<JobManagment />} />
                 <Route
                   path="/manage-users/permissions"
                   element={<Permissions />}
