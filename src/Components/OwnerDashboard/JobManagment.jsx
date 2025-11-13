@@ -59,6 +59,10 @@ const JobManagement = () => {
   const [selectedInsight, setSelectedInsight] = useState(null);
   const [showOrgMenu, setShowOrgMenu] = useState(false);
   const [selectedOrganization, setSelectedOrganization] = useState("Sunview Homes");
+  const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [showReportsModal, setShowReportsModal] = useState(false);
+  const [showBudgetModal, setShowBudgetModal] = useState(false);
+  
   const [newJob, setNewJob] = useState({
     title: "",
     manager: "",
@@ -154,6 +158,22 @@ const JobManagement = () => {
     setJobs(updatedJobs);
     setShowConfigModal(false);
     alert(`Job status updated to ${status}`);
+  };
+
+  const handleNewProject = () => {
+    setShowNewJobModal(true);
+  };
+
+  const handleScheduleView = () => {
+    setShowScheduleModal(true);
+  };
+
+  const handleReports = () => {
+    setShowReportsModal(true);
+  };
+
+  const handleBudgetOverview = () => {
+    setShowBudgetModal(true);
   };
 
   return (
@@ -324,28 +344,71 @@ const JobManagement = () => {
         </Card>
       ))}
 
-      {/* JOB ACTIONS */}
-      <Accordion defaultActiveKey="0" className="mb-4">
-        <Accordion.Item eventKey="0">
-          <Accordion.Header><BsPlus className="me-2" /> New Project</Accordion.Header>
-          <Accordion.Body>Create a new project from scratch.</Accordion.Body>
-        </Accordion.Item>
-
-        <Accordion.Item eventKey="1">
-          <Accordion.Header><BsCalendar className="me-2" /> Schedule View</Accordion.Header>
-          <Accordion.Body>Manage your job schedules here.</Accordion.Body>
-        </Accordion.Item>
-
-        <Accordion.Item eventKey="2">
-          <Accordion.Header><BsFileText className="me-2" /> Reports</Accordion.Header>
-          <Accordion.Body>View and export job performance reports.</Accordion.Body>
-        </Accordion.Item>
-
-        <Accordion.Item eventKey="3">
-          <Accordion.Header><BsGraphUp className="me-2" /> Budget Overview</Accordion.Header>
-          <Accordion.Body>Track project budgets and financials.</Accordion.Body>
-        </Accordion.Item>
-      </Accordion>
+      {/* JOB ACTIONS - CARD STYLE - MODIFIED TO MATCH IMAGE */}
+      <Card className="p-3 mb-4 shadow-sm border-0">
+        <h6 className="fw-semibold mb-3">Actions</h6>
+        <div className="d-flex flex-column gap-3">
+          <Card 
+            className="p-3 border-0 shadow-sm" 
+            style={{ cursor: "pointer" }}
+            onClick={handleNewProject}
+          >
+            <div className="d-flex align-items-center">
+              <div className="me-3">
+                <BsPlus size={24} className="text-primary" />
+              </div>
+              <div>
+                <h6 className="mb-0 fw-semibold">New Project</h6>
+              </div>
+            </div>
+          </Card>
+          
+          <Card 
+            className="p-3 border-0 shadow-sm" 
+            style={{ cursor: "pointer" }}
+            onClick={handleScheduleView}
+          >
+            <div className="d-flex align-items-center">
+              <div className="me-3">
+                <BsCalendar size={24} className="text-primary" />
+              </div>
+              <div>
+                <h6 className="mb-0 fw-semibold">Schedule View</h6>
+              </div>
+            </div>
+          </Card>
+          
+          <Card 
+            className="p-3 border-0 shadow-sm" 
+            style={{ cursor: "pointer" }}
+            onClick={handleReports}
+          >
+            <div className="d-flex align-items-center">
+              <div className="me-3">
+                <BsFileText size={24} className="text-primary" />
+              </div>
+              <div>
+                <h6 className="mb-0 fw-semibold">Reports</h6>
+              </div>
+            </div>
+          </Card>
+          
+          <Card 
+            className="p-3 border-0 shadow-sm" 
+            style={{ cursor: "pointer" }}
+            onClick={handleBudgetOverview}
+          >
+            <div className="d-flex align-items-center">
+              <div className="me-3">
+                <BsCurrencyDollar size={24} className="text-primary" />
+              </div>
+              <div>
+                <h6 className="mb-0 fw-semibold">Budget Overview</h6>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </Card>
 
       {/* AI INSIGHTS */}
       <div className="d-flex justify-content-between align-items-center mb-3">
@@ -497,6 +560,116 @@ const JobManagement = () => {
         <Modal.Footer>
           <Button variant="secondary" onClick={() => setShowConfigModal(false)}>
             Close
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* SCHEDULE VIEW MODAL */}
+      <Modal show={showScheduleModal} onHide={() => setShowScheduleModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Schedule View</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p>Manage your job schedules here.</p>
+          <p>Here you can view and manage all project schedules, deadlines, and milestones.</p>
+          <p>Features include:</p>
+          <ul>
+            <li>Calendar view of all projects</li>
+            <li>Drag and drop scheduling</li>
+            <li>Deadline alerts</li>
+            <li>Resource allocation</li>
+          </ul>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowScheduleModal(false)}>
+            Close
+          </Button>
+          <Button variant="primary" onClick={() => {
+            alert("Schedule settings saved");
+            setShowScheduleModal(false);
+          }}>
+            Save Changes
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* REPORTS MODAL */}
+      <Modal show={showReportsModal} onHide={() => setShowReportsModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Reports</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p>View and export job performance reports.</p>
+          <p>Available reports:</p>
+          <ul>
+            <li>Project Progress Report</li>
+            <li>Budget Analysis</li>
+            <li>Team Performance</li>
+            <li>Client Satisfaction</li>
+          </ul>
+          <Form.Group className="mb-3">
+            <Form.Label>Export Format</Form.Label>
+            <Form.Select>
+              <option>PDF</option>
+              <option>Excel</option>
+              <option>CSV</option>
+            </Form.Select>
+          </Form.Group>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowReportsModal(false)}>
+            Close
+          </Button>
+          <Button variant="primary" onClick={() => {
+            alert("Report exported successfully");
+            setShowReportsModal(false);
+          }}>
+            Export Report
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* BUDGET OVERVIEW MODAL */}
+      <Modal show={showBudgetModal} onHide={() => setShowBudgetModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Budget Overview</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p>Track project budgets and financials.</p>
+          <div className="mb-3">
+            <h6>Overall Budget Status</h6>
+            <div className="d-flex justify-content-between mb-2">
+              <span>Total Budget:</span>
+              <strong>$2,550,000</strong>
+            </div>
+            <div className="d-flex justify-content-between mb-2">
+              <span>Used:</span>
+              <strong>$1,190,000</strong>
+            </div>
+            <div className="d-flex justify-content-between mb-2">
+              <span>Remaining:</span>
+              <strong>$1,360,000</strong>
+            </div>
+            <ProgressBar now={47} label="47% Used" variant="warning" className="mt-2" />
+          </div>
+          <div className="mb-3">
+            <h6>Recent Transactions</h6>
+            <ul>
+              <li>Materials purchase - $25,000</li>
+              <li>Contractor payment - $15,000</li>
+              <li>Equipment rental - $5,000</li>
+            </ul>
+          </div>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowBudgetModal(false)}>
+            Close
+          </Button>
+          <Button variant="primary" onClick={() => {
+            alert("Budget details updated");
+            setShowBudgetModal(false);
+          }}>
+            Update Budget
           </Button>
         </Modal.Footer>
       </Modal>

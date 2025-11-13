@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Container,
   Table,
@@ -7,10 +7,20 @@ import {
   Col,
   Card,
   Badge,
+  Modal,
+  Form,
 } from "react-bootstrap";
 import { FaCheckCircle, FaMinusCircle, FaFileAlt, FaDollarSign, FaExclamationTriangle } from "react-icons/fa";
 import { BsLightbulb } from "react-icons/bs";
 import { MdOutlineCalendarToday, MdArrowForwardIos, MdArrowBackIos } from 'react-icons/md';
+
+// Create the CSS file if it doesn't exist
+try {
+  require('./Permissions.css');
+} catch (e) {
+  console.error('Permissions.css not found. Please create this file in the same directory as Permissions.jsx');
+}
+
 function Permissions() {
   const roles = [
     "Admin",
@@ -22,28 +32,34 @@ function Permissions() {
     "CEO",
   ];
 
-  const permissions = [
+  // State for permissions matrix
+  const [permissions, setPermissions] = useState([
     {
       module: "User Management",
-      access: [true, false, true, false, false, false, true],
+      access: [true, false, true, false, false, true],
     },
     {
       module: "Financial Report",
-      access: [true, true, true, true, false, false, true],
+      access: [true, true, true, false, false, true],
     },
     {
       module: "Project Creation",
-      access: [true, true, true, false, false, false, true],
+      access: [true, true, false, false, false, true],
     },
     {
       module: "Schedule Management",
-      access: [true, true, true, false, true, true, true],
+      access: [true, true, false, true, true, true],
     },
     {
       module: "Client Communication",
-      access: [true, true, false, true, true, true, true],
+      access: [true, false, true, true, true, true],
     },
-  ];
+  ]);
+
+  // State for modals
+  const [showConfigModal, setShowConfigModal] = useState(false);
+  const [showInsightModal, setShowInsightModal] = useState(false);
+  const [selectedInsight, setSelectedInsight] = useState(null);
 
   const insightsData = [
     {
@@ -54,6 +70,7 @@ function Permissions() {
       levelColor: "danger",
       description: "Weather conditions may impact concrete",
       action: "View Details",
+      details: "Heavy rain is expected in the next 48 hours. It is strongly recommended to postpone concrete pouring to prevent structural integrity damage and ensure project quality standards are met."
     },
     {
       id: 2,
@@ -63,6 +80,7 @@ function Permissions() {
       levelColor: "success",
       description: "$245k in client deposits expected",
       action: "Process",
+      details: "Customer deposits from Oceanview Condos and Lakeside Retail Park are awaiting processing. Processing these funds will update the project's financial status and unlock the next phase of funding."
     },
     {
       id: 3,
@@ -70,10 +88,37 @@ function Permissions() {
       title: "Documents",
       level: "NEW",
       levelColor: "primary",
-      description: "3 permit applications require",
+      description: "3 permit applications require review",
       action: "Review",
+      details: "There are three new permit applications pending review: 1) Area C electrical permit, 2) Area D plumbing permit, 3) Area A final inspection. Please review and approve or request changes."
     },
   ];
+
+  // Event handlers
+  const handleConfigure = () => {
+    setShowConfigModal(true);
+  };
+
+  const handleSaveConfiguration = () => {
+    alert("Permissions configuration saved successfully!");
+    setShowConfigModal(false);
+  };
+
+  const handleTogglePermission = (moduleIndex, roleIndex) => {
+    const updatedPermissions = [...permissions];
+    updatedPermissions[moduleIndex].access[roleIndex] = !updatedPermissions[moduleIndex].access[roleIndex];
+    setPermissions(updatedPermissions);
+  };
+
+  const handleInsightClick = (insight) => {
+    setSelectedInsight(insight);
+    setShowInsightModal(true);
+  };
+
+  const handleInsightAction = () => {
+    alert(`Action '${selectedInsight?.action}' completed!`);
+    setShowInsightModal(false);
+  };
 
   return (
     <Container className="py-4">
@@ -83,14 +128,14 @@ function Permissions() {
         <Button
           variant="warning"
           className="fw-semibold px-4 py-1 shadow-sm"
-          onClick={() => alert("Configure clicked")}
+          onClick={handleConfigure}
         >
           Configure
         </Button>
       </div>
 
       {/* Permissions Table */}
-      <div className="table-responsive">
+      <div className="table-responsive permissions-table">
         <Table bordered hover className="align-middle text-center">
           <thead className="table-light">
             <tr>
@@ -106,11 +151,16 @@ function Permissions() {
                 <td className="text-start fw-medium">{perm.module}</td>
                 {perm.access.map((allowed, j) => (
                   <td key={j}>
-                    {allowed ? (
-                      <FaCheckCircle className="text-success fs-5" />
-                    ) : (
-                      <span className="text-muted">–</span>
-                    )}
+                    <div 
+                      className="permission-checkbox"
+                      onClick={() => handleTogglePermission(i, j)}
+                    >
+                      {allowed ? (
+                        <FaCheckCircle className="text-success fs-5" />
+                      ) : (
+                        <FaMinusCircle className="text-muted fs-5" />
+                      )}
+                    </div>
                   </td>
                 ))}
               </tr>
@@ -137,7 +187,7 @@ function Permissions() {
         <Row xs={1} md={2} lg={3} className="g-3">
           {insightsData.map((insight) => (
             <Col key={insight.id}>
-              <Card className="p-3 shadow-sm border-0 rounded-3 d-flex flex-row align-items-center justify-content-between h-100">
+              <Card className="p-3 shadow-sm border-0 rounded-3 d-flex flex-row align-items-center justify-content-between h-100 insights-card">
                 {/* Left: Icon + Title */}
                 <div className="d-flex align-items-center gap-3 flex-wrap">
                   <div className="fs-5">{insight.icon}</div>
@@ -158,17 +208,65 @@ function Permissions() {
                 </div>
 
                 {/* Right: Action */}
-                <a
-                  href="#"
-                  className="text-primary text-decoration-none fw-semibold small"
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => handleInsightClick(insight)}
                 >
                   {insight.action}
-                </a>
+                </Button>
               </Card>
             </Col>
           ))}
         </Row>
       </div>
+
+      {/* Configure Modal */}
+      <Modal show={showConfigModal} onHide={() => setShowConfigModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Configure Permissions</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p>Here you can configure the default permissions for each role.</p>
+          <p>Click on the checkboxes in the table to toggle permissions for specific roles.</p>
+          <p>When you're done, click "Save Configuration" to apply your changes.</p>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowConfigModal(false)}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={handleSaveConfiguration}>
+            Save Configuration
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* AI Insight Details Modal */}
+      <Modal show={showInsightModal} onHide={() => setShowInsightModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>{selectedInsight?.title}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {selectedInsight && (
+            <>
+              <p><strong>Level:</strong> <Badge bg={selectedInsight.levelColor}>{selectedInsight.level}</Badge></p>
+              <p><strong>Description:</strong> {selectedInsight.description}</p>
+              <p><strong>Details:</strong> {selectedInsight.details}</p>
+            </>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowInsightModal(false)}>
+            Close
+          </Button>
+          <Button 
+            variant="primary" 
+            onClick={handleInsightAction}
+          >
+            {selectedInsight?.action}
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </Container>
   );
 }
