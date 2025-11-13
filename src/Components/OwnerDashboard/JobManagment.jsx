@@ -9,10 +9,13 @@ import {
   Dropdown,
   Accordion,
   Badge,
+  Modal,
+  Form,
+  Alert,
 } from "react-bootstrap";
-import { BsBuilding, BsPlus, BsGear, BsLightbulb } from "react-icons/bs";
+import { BsBuilding, BsPlus, BsGear, BsLightbulb, BsCalendar, BsCurrencyDollar, BsFileText, BsGraphUp } from "react-icons/bs";
 
-const JobsDashboard = () => {
+const JobManagement = () => {
   const [jobs, setJobs] = useState([
     {
       id: 1,
@@ -20,23 +23,50 @@ const JobsDashboard = () => {
       manager: "Sarah Johnson",
       client: "Chen Family",
       progress: 65,
-      budgetUsed: 592500,
-      budgetTotal: 950000,
+      budgetUsed: 552500,
+      budgetTotal: 850000,
       deadline: "03/12/2025",
       status: "IN PROGRESS",
     },
     {
       id: 2,
-      title: "Westfield Renovation",
-      manager: "Michael Torres",
-      client: "Garcia LLC",
-      progress: 20,
-      budgetUsed: 78000,
-      budgetTotal: 390000,
-      deadline: "08/15/2025",
+      title: "South Shore Estate - Phase 2",
+      manager: "Sarah Johnson",
+      client: "Chen Family",
+      progress: 45,
+      budgetUsed: 382500,
+      budgetTotal: 850000,
+      deadline: "03/12/2025",
+      status: "Planning",
+    },
+    {
+      id: 3,
+      title: "South Shore Estate - Phase 2",
+      manager: "Sarah Johnson",
+      client: "Chen Family",
+      progress: 30,
+      budgetUsed: 255000,
+      budgetTotal: 850000,
+      deadline: "03/12/2025",
       status: "Planning",
     },
   ]);
+
+  const [showNewJobModal, setShowNewJobModal] = useState(false);
+  const [showConfigModal, setShowConfigModal] = useState(false);
+  const [selectedJob, setSelectedJob] = useState(null);
+  const [showInsightModal, setShowInsightModal] = useState(false);
+  const [selectedInsight, setSelectedInsight] = useState(null);
+  const [showOrgMenu, setShowOrgMenu] = useState(false);
+  const [selectedOrganization, setSelectedOrganization] = useState("Sunview Homes");
+  const [newJob, setNewJob] = useState({
+    title: "",
+    manager: "",
+    client: "",
+    budgetTotal: 0,
+    deadline: "",
+    status: "Planning",
+  });
 
   const stats = [
     { label: "Active Projects", value: 18 },
@@ -50,23 +80,84 @@ const JobsDashboard = () => {
       title: "Quality Risk",
       desc: "Weather or conditions may impact concrete",
       action: "View Details",
+      icon: <BsCalendar />,
+      details: "Recent weather forecasts indicate potential rain in the next 5 days which could affect concrete pouring schedules. Consider rescheduling or preparing protective covers."
     },
     {
       type: "success",
       title: "Deposits",
       desc: "$245k in client deposits expected",
       action: "Process",
+      icon: <BsCurrencyDollar />,
+      details: "Three clients have pending deposits: Chen Family ($85k), Martinez Corp ($120k), and Thompson Ltd ($40k). All payments are due by the end of this week."
     },
     {
       type: "primary",
       title: "Documents",
       desc: "3 project applications require review",
       action: "Review",
+      icon: <BsFileText />,
+      details: "Building permits for South Shore Estate Phase 2, Westfield Renovation, and Northside Commercial Complex are pending review. Approvals expected within 7-10 business days."
     },
   ];
 
+  const organizations = ["Sunview Homes", "Nova Estates", "Urban Developments", "Coastal Builders"];
+
+  const handleCreateNewJob = () => {
+    if (!newJob.title || !newJob.manager || !newJob.client || !newJob.budgetTotal || !newJob.deadline) {
+      alert("Please fill in all fields");
+      return;
+    }
+
+    const id = jobs.length + 1;
+    const progress = 0;
+    const budgetUsed = 0;
+
+    setJobs([...jobs, {
+      id,
+      title: newJob.title,
+      manager: newJob.manager,
+      client: newJob.client,
+      progress,
+      budgetUsed,
+      budgetTotal: newJob.budgetTotal,
+      deadline: newJob.deadline,
+      status: newJob.status,
+    }]);
+
+    setNewJob({
+      title: "",
+      manager: "",
+      client: "",
+      budgetTotal: 0,
+      deadline: "",
+      status: "Planning",
+    });
+    setShowNewJobModal(false);
+    alert("New job created successfully!");
+  };
+
+  const handleConfigureJob = (job) => {
+    setSelectedJob(job);
+    setShowConfigModal(true);
+  };
+
+  const handleInsightAction = (insight) => {
+    setSelectedInsight(insight);
+    setShowInsightModal(true);
+  };
+
+  const handleUpdateJobStatus = (status) => {
+    const updatedJobs = jobs.map(job => 
+      job.id === selectedJob.id ? { ...job, status } : job
+    );
+    setJobs(updatedJobs);
+    setShowConfigModal(false);
+    alert(`Job status updated to ${status}`);
+  };
+
   return (
-    <Container fluid className="p-4" style={{ background: "#fff" }}>
+    <Container fluid className="p-4" style={{ background: "#f8f9fa" }}>
       {/* HEADER */}
       <Card
         className="p-3 d-flex flex-row align-items-center justify-content-between mb-4"
@@ -90,15 +181,35 @@ const JobsDashboard = () => {
           >
             <BsBuilding />
           </div>
-          <strong>Organization Management</strong>
+          <strong>Project Information Management</strong>
         </div>
-        <Button
-          variant="light"
-          className="border rounded-circle"
-          style={{ width: 30, height: 30 }}
-        >
-          ⌄
-        </Button>
+        <div className="position-relative">
+          <Button
+            variant="light"
+            className="border rounded-circle"
+            style={{ width: 30, height: 30 }}
+            onClick={() => setShowOrgMenu(!showOrgMenu)}
+          >
+            ⌄
+          </Button>
+          {showOrgMenu && (
+            <div className="position-absolute end-0 mt-1 p-2 bg-white border rounded shadow-sm" style={{ zIndex: 10, minWidth: "150px" }}>
+              {organizations.map(org => (
+                <div 
+                  key={org} 
+                  className="py-1 px-2 cursor-pointer hover-bg-light"
+                  onClick={() => {
+                    setSelectedOrganization(org);
+                    setShowOrgMenu(false);
+                  }}
+                  style={{ cursor: "pointer" }}
+                >
+                  {org}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </Card>
 
       {/* JOB STATISTICS */}
@@ -126,18 +237,21 @@ const JobsDashboard = () => {
               variant="light"
               className="border rounded-3 fw-semibold"
             >
-              Sunview Homes
+              {selectedOrganization}
             </Dropdown.Toggle>
             <Dropdown.Menu>
-              <Dropdown.Item>Sunview Homes</Dropdown.Item>
-              <Dropdown.Item>Nova Estates</Dropdown.Item>
+              {organizations.map(org => (
+                <Dropdown.Item key={org} onClick={() => setSelectedOrganization(org)}>
+                  {org}
+                </Dropdown.Item>
+              ))}
             </Dropdown.Menu>
           </Dropdown>
 
           <Button
             variant="warning"
             className="fw-semibold"
-            onClick={() => alert("Create New Job clicked")}
+            onClick={() => setShowNewJobModal(true)}
           >
             <BsPlus size={20} /> Create New Job
           </Button>
@@ -171,10 +285,9 @@ const JobsDashboard = () => {
                 <div className="text-center text-md-start small">
                   <div className="fw-semibold">Budget Utilization</div>
                   <div className="text-muted">
-                    ${job.budgetUsed.toLocaleString()} / $
-                    {job.budgetTotal.toLocaleString()}
+                    ${job.budgetUsed.toLocaleString()} / $                     {job.budgetTotal.toLocaleString()}
                   </div>
-                  <div className="text-muted">{job.progress}% Used</div>
+                  <div className="text-muted">{Math.round((job.budgetUsed / job.budgetTotal) * 100)}% Used</div>
                 </div>
 
                 <div className="text-center small">
@@ -200,7 +313,7 @@ const JobsDashboard = () => {
                     variant="light"
                     size="sm"
                     className="border rounded-3 d-flex align-items-center gap-1"
-                    onClick={() => alert(`Configuring ${job.title}`)}
+                    onClick={() => handleConfigureJob(job)}
                   >
                     <BsGear /> Configure
                   </Button>
@@ -214,22 +327,22 @@ const JobsDashboard = () => {
       {/* JOB ACTIONS */}
       <Accordion defaultActiveKey="0" className="mb-4">
         <Accordion.Item eventKey="0">
-          <Accordion.Header>New Project</Accordion.Header>
+          <Accordion.Header><BsPlus className="me-2" /> New Project</Accordion.Header>
           <Accordion.Body>Create a new project from scratch.</Accordion.Body>
         </Accordion.Item>
 
         <Accordion.Item eventKey="1">
-          <Accordion.Header>Schedule View</Accordion.Header>
+          <Accordion.Header><BsCalendar className="me-2" /> Schedule View</Accordion.Header>
           <Accordion.Body>Manage your job schedules here.</Accordion.Body>
         </Accordion.Item>
 
         <Accordion.Item eventKey="2">
-          <Accordion.Header>Reports</Accordion.Header>
+          <Accordion.Header><BsFileText className="me-2" /> Reports</Accordion.Header>
           <Accordion.Body>View and export job performance reports.</Accordion.Body>
         </Accordion.Item>
 
         <Accordion.Item eventKey="3">
-          <Accordion.Header>Budget Overview</Accordion.Header>
+          <Accordion.Header><BsGraphUp className="me-2" /> Budget Overview</Accordion.Header>
           <Accordion.Body>Track project budgets and financials.</Accordion.Body>
         </Accordion.Item>
       </Accordion>
@@ -250,16 +363,17 @@ const JobsDashboard = () => {
           <Col key={i}>
             <Card
               className="p-3 shadow-sm border-0 rounded-3 d-flex flex-column justify-content-between h-100"
-              onClick={() => alert(`${ins.title} - ${ins.action}`)}
+              onClick={() => handleInsightAction(ins)}
               style={{ cursor: "pointer" }}
             >
               <div className="d-flex align-items-center gap-2">
+                <div className="text-primary">{ins.icon}</div>
                 <Badge bg={ins.type} className="small opacity-75">
                   {ins.title}
                 </Badge>
-                <div className="text-muted small flex-grow-1">
-                  {ins.desc}
-                </div>
+              </div>
+              <div className="text-muted small mt-2">
+                {ins.desc}
               </div>
               <div className="text-primary fw-semibold small mt-2">
                 {ins.action}
@@ -268,8 +382,147 @@ const JobsDashboard = () => {
           </Col>
         ))}
       </Row>
+
+      {/* NEW JOB MODAL */}
+      <Modal show={showNewJobModal} onHide={() => setShowNewJobModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Create New Job</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Form>
+            <Form.Group className="mb-3">
+              <Form.Label>Job Title</Form.Label>
+              <Form.Control
+                type="text"
+                placeholder="Enter job title"
+                value={newJob.title}
+                onChange={(e) => setNewJob({ ...newJob, title: e.target.value })}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Project Manager</Form.Label>
+              <Form.Control
+                type="text"
+                placeholder="Enter manager name"
+                value={newJob.manager}
+                onChange={(e) => setNewJob({ ...newJob, manager: e.target.value })}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Client</Form.Label>
+              <Form.Control
+                type="text"
+                placeholder="Enter client name"
+                value={newJob.client}
+                onChange={(e) => setNewJob({ ...newJob, client: e.target.value })}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Total Budget</Form.Label>
+              <Form.Control
+                type="number"
+                placeholder="Enter total budget"
+                value={newJob.budgetTotal}
+                onChange={(e) => setNewJob({ ...newJob, budgetTotal: parseFloat(e.target.value) || 0 })}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Deadline</Form.Label>
+              <Form.Control
+                type="date"
+                value={newJob.deadline}
+                onChange={(e) => setNewJob({ ...newJob, deadline: e.target.value })}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Status</Form.Label>
+              <Form.Select
+                value={newJob.status}
+                onChange={(e) => setNewJob({ ...newJob, status: e.target.value })}
+              >
+                <option value="Planning">Planning</option>
+                <option value="IN PROGRESS">In Progress</option>
+                <option value="Completed">Completed</option>
+              </Form.Select>
+            </Form.Group>
+          </Form>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowNewJobModal(false)}>
+            Cancel
+          </Button>
+          <Button variant="warning" onClick={handleCreateNewJob}>
+            Create Job
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* CONFIGURE JOB MODAL */}
+      <Modal show={showConfigModal} onHide={() => setShowConfigModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Configure Job: {selectedJob?.title}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p><strong>Project Manager:</strong> {selectedJob?.manager}</p>
+          <p><strong>Client:</strong> {selectedJob?.client}</p>
+          <p><strong>Current Status:</strong> {selectedJob?.status}</p>
+          <p><strong>Progress:</strong> {selectedJob?.progress}%</p>
+          <p><strong>Budget Used:</strong> ${selectedJob?.budgetUsed?.toLocaleString()} / ${selectedJob?.budgetTotal?.toLocaleString()}</p>
+          <p><strong>Deadline:</strong> {selectedJob?.deadline}</p>
+          
+          <hr />
+          
+          <h6 className="mb-3">Update Status</h6>
+          <div className="d-grid gap-2">
+            <Button 
+              variant={selectedJob?.status === "Planning" ? "dark" : "outline-dark"} 
+              onClick={() => handleUpdateJobStatus("Planning")}
+            >
+              Planning
+            </Button>
+            <Button 
+              variant={selectedJob?.status === "IN PROGRESS" ? "warning" : "outline-warning"} 
+              onClick={() => handleUpdateJobStatus("IN PROGRESS")}
+            >
+              In Progress
+            </Button>
+            <Button 
+              variant="outline-secondary" 
+              onClick={() => handleUpdateJobStatus("Completed")}
+            >
+              Completed
+            </Button>
+          </div>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowConfigModal(false)}>
+            Close
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* INSIGHT DETAILS MODAL */}
+      <Modal show={showInsightModal} onHide={() => setShowInsightModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>{selectedInsight?.title}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p>{selectedInsight?.details}</p>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowInsightModal(false)}>
+            Close
+          </Button>
+          <Button variant="primary" onClick={() => {
+            alert(`${selectedInsight?.action} action completed`);
+            setShowInsightModal(false);
+          }}>
+            {selectedInsight?.action}
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </Container>
   );
 };
 
-export default JobsDashboard;
+export default JobManagement;
