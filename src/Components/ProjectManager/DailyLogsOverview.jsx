@@ -3,6 +3,7 @@ import DashboardStats from "./DashboardStats";
 import { Camera, Edit3, AlertTriangle, Send, X, Plus, Check, AlertCircle } from "lucide-react";
 import { Button, Card, Container, Row, Col, Badge, Modal, Form, Alert, Image } from "react-bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
+import { FaClipboardList, FaFileAlt, FaCalendarCheck, FaCheckCircle, FaClock, FaUsers, FaPlus, FaComment, FaEye, FaExclamationTriangle, FaDollarSign, FaFolder, FaChevronDown, FaInfoCircle } from 'react-icons/fa';
 
 const DailyLogsOverview = () => {
   // State for modals
@@ -259,10 +260,8 @@ const DailyLogsOverview = () => {
 
         {/* -------- CARD 2 -------- */}
         <div>
-          <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center mb-4 gap-3">
-            <h1 className="fw-semibold text-dark fs-4 fs-sm-3 mb-0">
-              Daily Logs Overview
-            </h1>
+          {/* <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center mb-4 gap-3">
+           
             <Button
               variant="warning"
               className="text-white fw-medium py-2 px-4 d-flex align-items-center justify-content-center gap-2"
@@ -270,7 +269,7 @@ const DailyLogsOverview = () => {
             >
               <span className="fw-bold fs-5">+</span> Create Log Entry
             </Button>
-          </div>
+          </div> */}
 
           <Card className="shadow-sm border rounded-4 p-4">
             <Row className="gy-3">
@@ -332,6 +331,93 @@ const DailyLogsOverview = () => {
             </div>
           </Card>
         </div>
+
+        {/* AI Insights & Recommendations Section */}
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '12px',
+                marginTop: '1rem',
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <FaInfoCircle style={{ color: '#2196F3', fontSize: '16px' }} />
+                  <h6 style={{ margin: 0, fontWeight: '600', fontSize: '14px' }}>AI Insights & Recommendations</h6>
+                </div>
+                <Button variant="link" onClick={() => setShowViewAll(true)} style={{
+                  color: '#2196F3',
+                  padding: 0,
+                  fontSize: '12px',
+                  textDecoration: 'none'
+                }}>
+                  View All
+                </Button>
+              </div>
+        
+              <Row className="g-3">
+                {[
+                  {
+                    icon: <FaExclamationTriangle size={16} color="#FF5722" />,
+                    title: "Quality Risk",
+                    status: "HIGH",
+                    description: "Weather conditions may impact concrete",
+                    action: "View Details",
+                    bgColor: "#FFEBEE",
+                    onClick: () => setShowQualityRisk(true)
+                  },
+                  {
+                    icon: <FaDollarSign size={16} color="#4CAF50" />,
+                    title: "Deposits",
+                    status: "MEDIUM",
+                    description: "$245k in client deposits expected",
+                    action: "Process",
+                    bgColor: "#E8F5E9",
+                    onClick: () => setShowDeposits(true)
+                  },
+                  {
+                    icon: <FaFolder size={16} color="#2196F3" />,
+                    title: "Documents",
+                    status: "NEW",
+                    description: "3 permit applications require",
+                    action: "Review",
+                    bgColor: "#E3F2FD",
+                    onClick: () => setShowDocuments(true)
+                  }
+                ].map((item, index) => (
+                  <Col key={index} xs={12} sm={6} md={4}>
+                    <Card style={{
+                      border: '1px solid #e0e0e0',
+                      borderRadius: '8px',
+                      padding: '12px',
+                      backgroundColor: item.bgColor,
+                      height: '100%'
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                        {item.icon}
+                        <span style={{ fontWeight: '600', fontSize: '14px' }}>{item.title}</span>
+                        <Badge bg="danger" style={{
+                          fontSize: '10px',
+                          padding: '2px 6px',
+                          marginLeft: '4px'
+                        }}>
+                          {item.status}
+                        </Badge>
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#666', marginBottom: '8px' }}>
+                        {item.description}
+                      </div>
+                      <Button variant="link" onClick={item.onClick} style={{
+                        color: '#2196F3',
+                        padding: 0,
+                        fontSize: '12px',
+                        textDecoration: 'none'
+                      }}>
+                        {item.action}
+                      </Button>
+                    </Card>
+                  </Col>
+                ))}
+              </Row>
       </Container>
 
       {/* Create Log Modal */}

@@ -370,7 +370,7 @@ const DashboardStats = () => {
       </Card> */}
 
       {/* AI Insights & Recommendations Section */}
-      <div style={{
+      {/* <div style={{
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
@@ -453,7 +453,7 @@ const DashboardStats = () => {
             </Card>
           </Col>
         ))}
-      </Row>
+      </Row> */}
 
       {/* Create Change Order Modal */}
       <Modal show={showCreateOrder} onHide={() => setShowCreateOrder(false)}>
