@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './ToDo.css';
-import { FaExclamationTriangle, FaDollarSign, FaFileAlt, FaTrash } from "react-icons/fa";
-import { Modal, Form, Button } from 'react-bootstrap';
+import { FaExclamationTriangle, FaDollarSign, FaFileAlt, FaTrash, FaUserTie } from "react-icons/fa";
+import { Modal, Form, Button, Card } from 'react-bootstrap';
 
 const ToDo = () => {
   // State for modals
@@ -184,6 +184,22 @@ const ToDo = () => {
     <div className="">
       <div className="">
         {/* Header */}
+         <Card className="mb-4" style={{ backgroundColor: '#FFF8E1', border: 'none' }}>
+                <Card.Body className="d-flex align-items-center justify-content-between">
+                  <div className="d-flex align-items-center">
+                    <div className=" text-white rounded-3 p-2 me-3" style={{ backgroundColor: '#ea580c' }}>
+                      <FaUserTie />
+                    </div>
+                    <span className="fw-bold">Subcontractor</span>
+                  </div>
+                  <select className="px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-0 focus:border-gray-300">
+                    <option>Filter</option>
+                    <option>All Projects</option>
+                    <option>Active</option>
+                    <option>Completed</option>
+                  </select>
+                </Card.Body>
+              </Card>
         <div className="tdui-header">
           <h1 className="tdui-main-title">My To-Dos</h1>
         </div>
