@@ -72,10 +72,24 @@ const Sidebar = ({ collapsed, setCollapsed, onMobileToggle }) => {
 
   const allMenus = {
     admin: [
-      { name: "Analytics", icon: faChartPie, path: "/admin-dashboard" },
-      { name: "Daily Logs", icon: faBriefcase, path: "/daily-logs" },
-      { name: "Project Management", icon: faExclamationCircle, path: "/admin-CeoJobs" },
-      { name: "Manage Users", icon: faUsers, path: "/admin-List", hasDropdown: true },
+      { name: "Overview", icon: faChartPie, path: "/admin-dashboard" },
+      { name: "Jobs Management", icon: faBriefcase, path: "/jobs-management" },
+      {
+        name: "Manage Users",
+        icon: faUsers,
+        path: "/manage-users",
+        hasDropdown: true,
+        submenus: [
+          { name: "List", icon: faPlay, path: "/manage-users/list" },
+          {
+            name: "Permissions",
+            icon: faCheckCircle,
+            path: "/manage-users/permissions",
+          },
+        ],
+      },
+
+      // { name: "Manage Users", icon: faUsers, path: "/admin-List", hasDropdown: true },
       { name: "Settings", icon: faUserGear, path: "/admin-CeoSettings" },
     ],
     bookkeeper: [
