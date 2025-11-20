@@ -26,3 +26,17 @@ dist-ssr
 
 #Ignore vscode AI rules
 .github\instructions\codacy.instructions.md
+
+# Environment files
+.env
+.env.local
+.env.production
+.env.development
+
+# Backend specific
+backend/uploads
+backend/database/data
+backend/node_modules
+
+# Railway
+.railway

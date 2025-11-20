@@ -1,0 +1,17 @@
+{
+  "name": "sunbuild-backend",
+  "version": "1.0.0",
+  "description": "SunBuild Construction Management Platform - Directus Backend",
+  "main": "index.js",
+  "scripts": {
+    "start": "directus start",
+    "bootstrap": "directus bootstrap",
+    "migrate": "psql $DATABASE_URL -f schema.sql"
+  },
+  "dependencies": {
+    "directus": "^11.1.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
